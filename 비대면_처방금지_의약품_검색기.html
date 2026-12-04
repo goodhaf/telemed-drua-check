@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비대면 진료 처방금지 의약품 검색기 ('26년 12월 적용)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-soft-text: #0f766e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #b91c1c;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --warn-text: #b45309;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --purple-text: #6d28d9;
+      --pink: #db2777;
+      --pink-soft: #fce7f3;
+      --pink-text: #be185d;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --blue-text: #1d4ed8;
+      --mark-bg: #fef08a;
+      --mark-text: #0f172a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --primary-soft-text: #5eead4;
+      --danger-soft: rgba(220, 38, 38, 0.22);
+      --danger-text: #fca5a5;
+      --warn-soft: rgba(217, 119, 6, 0.22);
+      --warn-text: #fcd34d;
+      --purple-soft: rgba(124, 58, 237, 0.24);
+      --purple-text: #c4b5fd;
+      --pink-soft: rgba(219, 39, 119, 0.24);
+      --pink-text: #f9a8d4;
+      --blue-soft: rgba(37, 99, 235, 0.24);
+      --blue-text: #93c5fd;
+      --mark-bg: #eab308;
+      --mark-text: #0f172a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .version-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      letter-spacing: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .mode-tab {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-tab:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Search & Filter Panel */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 90px 13px 42px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-kbd {
+      position: absolute;
+      right: 42px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .search-clear.visible { display: flex; }
+    .search-clear:hover { background: var(--danger); color: #fff; }
+
+    .benefit-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .benefit-btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .benefit-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .quick-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quick-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .search-tips {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Result Header Bar */
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .result-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .result-count strong {
+      color: var(--danger);
+      font-size: 16px;
+    }
+    .result-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-sort {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover {
+      color: var(--primary);
+    }
+    thead th .sort-ind {
+      margin-left: 4px;
+      opacity: 0.45;
+      font-size: 11px;
+    }
+    thead th.sorted .sort-ind {
+      opacity: 1;
+      color: var(--primary);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover {
+      background: var(--surface-2);
+    }
+    tbody td {
+      padding: 11px 14px;
+      vertical-align: middle;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-narcotic { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-abuse { background: var(--warn-soft); color: var(--warn-text); }
+    .badge-obesity { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-ec { background: var(--pink-soft); color: var(--pink-text); }
+    .badge-covered { background: var(--blue-soft); color: var(--blue-text); }
+    .badge-uncovered { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    .drug-name {
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+    .drug-generic {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+    .code-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    .copy-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      opacity: 1;
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 56px 20px;
+      text-align: center;
+    }
+    .empty-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+    .empty-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .empty-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Batch Check Panel */
+    .batch-panel {
+      display: none;
+    }
+    .batch-panel.active {
+      display: block;
+    }
+    .single-panel.hidden {
+      display: none;
+    }
+    .batch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .batch-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    .batch-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .batch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .batch-summary {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .batch-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .batch-pill.hit {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger-text);
+    }
+    .batch-pill.safe {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary-soft-text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .modal-close {
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--danger-soft); color: var(--danger-text); }
+    .modal-body {
+      padding: 20px 22px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .detail-item.full { grid-column: 1 / -1; }
+    .detail-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .detail-value {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .related-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .related-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .related-item:hover {
+      border-color: var(--primary);
+    }
+    .related-item.current {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1320px;
+      margin: 24px auto 40px;
+      padding: 0 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .search-kbd { display: none; }
+      .search-input { padding-right: 42px; }
+      .brand h1 { font-size: 16px; }
+    }
+
+    @media print {
+      .header-actions, .mode-tabs, .search-panel, .result-actions, .pagination, .copy-btn {
+        display: none !important;
+      }
+      .header { position: static; box-shadow: none; }
+      .table-wrap { border: none; box-shadow: none; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" title="처방금지">Rx</div>
+        <div>
+          <h1>
+            비대면 진료 처방금지 의약품 검색기
+            <span class="version-badge"><span id="hdrVersion">'26년 12월 적용</span> · 총 <span id="hdrTotal">0</span>품목</span>
+          </h1>
+          <div class="brand-sub" id="hdrSub">심평원 요양기관업무포털 비대면진료 처방금지 의약품 (급여 + 비급여 통합)</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="btnHiraLink" href="https://biz.hira.or.kr/indexS.ndo?PROGRAM_ID=MP00001801" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" title="심평원 비대면진료 처방금지 의약품 게시판 열기">🔗 심평원 공지</a>
+        <button class="btn" id="btnExportCsv" title="현재 필터링된 결과를 CSV로 저장">⬇ CSV 저장</button>
+        <button class="btn" id="btnPrint" title="현재 목록 인쇄">🖨 인쇄</button>
+        <button class="btn" id="btnTheme" title="다크/라이트 모드 전환">🌙 다크모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Mode Tabs -->
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="single" role="tab" aria-selected="true">🔍 통합 의약품 검색</button>
+      <button class="mode-tab" data-mode="batch" role="tab" aria-selected="false">📋 다중 품목 일괄 조회</button>
+    </div>
+
+    <!-- Single Search Mode -->
+    <section id="singlePanel" class="single-panel">
+      <!-- Category Summary Cards -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card active" data-cat="ALL">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--primary)"></span>전체 품목</div>
+          <div class="stat-value" id="cntAll">0</div>
+          <div class="stat-sub">급여 + 비급여 전체</div>
+        </div>
+        <div class="stat-card" data-cat="마약류의약품">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--danger)"></span>마약류의약품</div>
+          <div class="stat-value" id="cntNarcotic">0</div>
+          <div class="stat-sub">마약·향정신성의약품</div>
+        </div>
+        <div class="stat-card" data-cat="오남용우려의약품">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--warn)"></span>오남용우려의약품</div>
+          <div class="stat-value" id="cntAbuse">0</div>
+          <div class="stat-sub">발기부전·이뇨제 등</div>
+        </div>
+        <div class="stat-card" data-cat="비만치료제">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--purple)"></span>비만치료제</div>
+          <div class="stat-value" id="cntObesity">0</div>
+          <div class="stat-sub">오르리스타트·GLP-1 등</div>
+        </div>
+        <div class="stat-card" data-cat="사후피임약">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--pink)"></span>사후피임약</div>
+          <div class="stat-value" id="cntEc">0</div>
+          <div class="stat-sub">응급피임약</div>
+        </div>
+        <div class="stat-card" data-cat="RESET" style="background: var(--surface-2);">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--blue)"></span>현재 검색 결과</div>
+          <div class="stat-value" id="cntFiltered" style="color: var(--primary)">0</div>
+          <div class="stat-sub" id="cntFilteredSub">필터 초기화하려면 클릭</div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Box -->
+      <div class="search-panel">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="약품명, 성분명(일반명), 약품코드, 일반명코드, 업체명 또는 초성(예: ㅈㄴㅍ, ㄹㅅㅅ) 입력..."
+              autocomplete="off"
+              autofocus
+            />
+            <span class="search-kbd">/</span>
+            <button type="button" id="searchClear" class="search-clear" title="검색어 지우기 (Esc)">×</button>
+          </div>
+          <div class="benefit-toggle" role="group" aria-label="급여 구분">
+            <button type="button" class="benefit-btn active" data-benefit="ALL">전체</button>
+            <button type="button" class="benefit-btn" data-benefit="급여">급여 (<span id="cntCov">0</span>)</button>
+            <button type="button" class="benefit-btn" data-benefit="비급여">비급여 (<span id="cntUncov">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="quick-tags">
+          <span class="quick-label">자주 찾는 성분:</span>
+          <button type="button" class="quick-chip" data-q="졸피뎀">졸피뎀</button>
+          <button type="button" class="quick-chip" data-q="알프라졸람">알프라졸람</button>
+          <button type="button" class="quick-chip" data-q="펜터민">펜터민</button>
+          <button type="button" class="quick-chip" data-q="푸로세미드">푸로세미드(라식스)</button>
+          <button type="button" class="quick-chip" data-q="타다라필">타다라필</button>
+          <button type="button" class="quick-chip" data-q="실데나필">실데나필</button>
+          <button type="button" class="quick-chip" data-q="semaglutide">세마글루티드(위고비)</button>
+          <button type="button" class="quick-chip" data-q="tirzepatide">티르제파티드(마운자로)</button>
+          <button type="button" class="quick-chip" data-q="오르리스타트">오르리스타트</button>
+          <button type="button" class="quick-chip" data-q="레보노르게스트렐">레보노르게스트렐</button>
+        </div>
+
+        <div class="search-tips">
+          <span>💡 <strong>공백으로 다중 조건 검색</strong> 가능 (예: <code>명인 알프라</code>, <code>furosemide 40</code>)</span>
+          <span>💡 <strong>한글 초성 검색</strong> 지원 (예: <code>ㅈㄴㅍ</code>, <code>ㄹㅅㅅ</code>, <code>ㅈㅍㄷ</code>)</span>
+          <span>💡 <strong>행 클릭</strong> 시 상세 정보 및 동일 성분 금지품목 보기</span>
+        </div>
+      </div>
+
+      <!-- Result Header -->
+      <div class="result-bar">
+        <div class="result-count" id="resultSummary">전체 <strong>0</strong>건 표시 중</div>
+        <div class="result-actions">
+          <select id="pageSizeSelect" class="select-sort" aria-label="페이지당 표시 개수">
+            <option value="50" selected>50건씩 보기</option>
+            <option value="100">100건씩 보기</option>
+            <option value="200">200건씩 보기</option>
+            <option value="9999">전체 보기</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="b" style="width:76px;">급여구분<span class="sort-ind">↕</span></th>
+                <th data-sort="t" style="width:130px;">약품구분<span class="sort-ind">↕</span></th>
+                <th data-sort="c" style="width:128px;">약품코드<span class="sort-ind">↕</span></th>
+                <th data-sort="n">약품명<span class="sort-ind">↕</span></th>
+                <th data-sort="m" style="width:140px;">업체명<span class="sort-ind">↕</span></th>
+                <th data-sort="gc" style="width:122px;">일반명코드<span class="sort-ind">↕</span></th>
+                <th data-sort="g" style="width:210px;">일반명(성분)<span class="sort-ind">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          <div class="empty-icon">✅</div>
+          <div class="empty-title">일치하는 비대면 처방금지 의약품이 없습니다</div>
+          <div class="empty-desc">
+            입력하신 검색어와 일치하는 품목이 본 목록(<span id="emptyMetaText">최신 기준</span>)에 없습니다.<br />
+            오타가 없는지 확인하시거나, 상품명 대신 <strong>영문 성분명(일반명)</strong> 또는 <strong>약품코드 9자리</strong>로 한 번 더 확인해 보세요.
+          </div>
+        </div>
+        <div id="pagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- Batch Check Mode -->
+    <section id="batchPanel" class="batch-panel">
+      <div class="batch-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:15px;">처방 의약품 일괄 조회</strong>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+              약품명, 성분명 또는 약품코드를 <strong>한 줄에 하나씩</strong>(또는 쉼표로 구분하여) 입력하면 비대면 처방금지 해당 여부를 한 번에 판별합니다.
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnBatchSample">샘플 입력</button>
+        </div>
+        <textarea id="batchInput" class="batch-textarea" placeholder="예시:&#10;자나팜정0.25&#10;652100200&#10;타이레놀&#10;위고비&#10;스틸녹스"></textarea>
+        <div class="batch-controls">
+          <div style="font-size:12.5px; color:var(--text-muted);">
+            * 부분 일치 및 초성 검색이 적용됩니다. 처방금지 목록에 없는 품목은 '미해당'으로 표시됩니다.
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" id="btnBatchClear">초기화</button>
+            <button type="button" class="btn btn-primary" id="btnBatchRun">일괄 조회 실행</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batchResultsWrap" style="display:none;">
+        <div class="batch-summary" id="batchSummary"></div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:180px; cursor:default;">입력 키워드</th>
+                  <th style="width:120px; cursor:default;">판정 결과</th>
+                  <th style="cursor:default;">매칭된 비대면 처방금지 의약품</th>
+                </tr>
+              </thead>
+              <tbody id="batchBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div id="footerMeta">※ 본 도구는 심평원 요양기관업무포털 공식 배포 파일을 기반으로 자동 업데이트됩니다.</div>
+    <div>최종 처방 시 보건복지부·건강보험심사평가원 최신 고시 및 DUR 안내를 함께 확인하시기 바랍니다.</div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;"></div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="modalDetails"></div>
+        <h3 class="related-title" id="relatedTitle">동일 성분(일반명코드) 처방금지 품목</h3>
+        <div class="related-list" id="relatedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Embedded dataset from 게시_♠비대면진료 처방금지 의약품 품목리스트_ 2612.xlsx (급여 + 비급여)
+    const SITE_META = {"source_url":"https://biz.hira.or.kr/indexS.ndo?PROGRAM_ID=MP00001801","post_title":"비대면진료 처방금지 의약품 품목리스트 ('26년 12월 1일 적용)","original_filename":"게시_♠비대면진료 처방금지 의약품 품목리스트_ 2612.xlsx","version_label":"'26년 12월 적용","total_count":752,"covered_count":310,"uncovered_count":442,"updated_at":"2026-12-05 07:14 KST","checked_at":"2026-12-05 07:14 KST","built_at":"2026-12-05 07:14 KST"};
+    const RAW_DATA = [{"id":1,"b":"급여","t":"마약류의약품","c":"657802511","n":"하나알펜타닐주사_(1mg/2mL)","m":"하나제약(주)","gc":"104730BIJ","g":"104730BIJ","r":""},{"id":2,"b":"급여","t":"마약류의약품","c":"651901760","n":"자나팜정1밀리그람(알프라졸람)_(1mg/1정)","m":"명인제약(주)","gc":"105501ATB","g":"105501ATB","r":""},{"id":3,"b":"급여","t":"마약류의약품","c":"651901730","n":"자나팜정0.25밀리그람(알프라졸람)_(0.25mg/1정)","m":"명인제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":4,"b":"급여","t":"마약류의약품","c":"641802680","n":"자이렌정0.25밀리그램(알프라졸람)_(0.25mg/1정)","m":"광동제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":5,"b":"급여","t":"마약류의약품","c":"645302630","n":"한림알프라졸람정0.25밀리그램_(0.25mg/1정)","m":"한림제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":6,"b":"급여","t":"마약류의약품","c":"646002040","n":"자세틴정0.25밀리그램(알프라졸람)_(0.25mg/1정)","m":"(주)메디카코리아","gc":"105502ATB","g":"105502ATB","r":""},{"id":7,"b":"급여","t":"마약류의약품","c":"649501400","n":"아졸락정0.25밀리그람(알프라졸람)_(0.25mg/1정)","m":"유니메드제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":8,"b":"급여","t":"마약류의약품","c":"657200470","n":"알프람정0.25밀리그램(알프라졸람)(수출명:Alpram Tablet 0.25mg)_(0.25mg/1정)","m":"환인제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":9,"b":"급여","t":"마약류의약품","c":"657807870","n":"알프라원정0.25밀리그램(알프라졸람)_(0.25mg/1정)","m":"하나제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":10,"b":"급여","t":"마약류의약품","c":"653001570","n":"알프라낙스정0.25밀리그람_(알프라졸람, 0.25mg/1정)","m":"(주)한국파마","gc":"105502ATB","g":"105502ATB","r":""},{"id":11,"b":"급여","t":"마약류의약품","c":"649806790","n":"명문알프라졸람정0.25밀리그램_(0.25mg/1정)","m":"명문제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":12,"b":"급여","t":"마약류의약품","c":"073400470","n":"자낙스정0.25밀리그램(알프라졸람)_(0.25mg/1정)","m":"비아트리스코리아(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":13,"b":"급여","t":"마약류의약품","c":"657200480","n":"알프람정0.4밀리그램(알프라졸람)_(0.4mg/1정)","m":"환인제약(주)","gc":"105504ATB","g":"105504ATB","r":""},{"id":14,"b":"급여","t":"마약류의약품","c":"651901740","n":"자나팜정0.4밀리그람(알프라졸람)_(0.4mg/1정)","m":"명인제약(주)","gc":"105504ATB","g":"105504ATB","r":""},{"id":15,"b":"급여","t":"마약류의약품","c":"649501420","n":"아졸락정0.5밀리그람(알프라졸람)_(0.5mg/1정)","m":"유니메드제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":16,"b":"급여","t":"마약류의약품","c":"657807880","n":"알프라원정0.5밀리그램(알프라졸람)_(0.5mg/1정)","m":"하나제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":17,"b":"급여","t":"마약류의약품","c":"649806800","n":"명문알프라졸람정0.5밀리그램_(0.5mg/1정)","m":"명문제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":18,"b":"급여","t":"마약류의약품","c":"653001580","n":"알프라낙스정0.5밀리그람_(알프라졸람, 0.5mg/1정)","m":"(주)한국파마","gc":"105505ATB","g":"105505ATB","r":""},{"id":19,"b":"급여","t":"마약류의약품","c":"657200490","n":"알프람정0.5밀리그램(알프라졸람)_(0.5mg/1정)","m":"환인제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":20,"b":"급여","t":"마약류의약품","c":"651901750","n":"자나팜정0.5밀리그람(알프라졸람)_(0.5mg/1정)","m":"명인제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":21,"b":"급여","t":"마약류의약품","c":"641802670","n":"자이렌정0.5밀리그램(알프라졸람)_(0.5mg/1정)","m":"광동제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":22,"b":"급여","t":"마약류의약품","c":"073400460","n":"자낙스정0.5밀리그램(알프라졸람)_(0.5mg/1정)","m":"비아트리스코리아(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":23,"b":"급여","t":"마약류의약품","c":"645303420","n":"한림알프라졸람정0.5밀리그램_(0.5mg/1정)","m":"한림제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":24,"b":"급여","t":"마약류의약품","c":"651904650","n":"자나팜정0.125밀리그램(알프라졸람)_(0.125mg/1정)","m":"명인제약(주)","gc":"105507ATB","g":"105507ATB","r":""},{"id":25,"b":"급여","t":"마약류의약품","c":"657203960","n":"알프람정0.125밀리그램(알프라졸람)_(0.125mg/1정)","m":"환인제약(주)","gc":"105507ATB","g":"105507ATB","r":""},{"id":26,"b":"급여","t":"마약류의약품","c":"651900640","n":"명인브로마제팜정3밀리그람[(수출명:로지팜정3밀리그람(브로마제팜), 브라제팜정3밀리그람(브로마제팜), 렉소만정3밀리그람(브로마제팜)]_(3mg/1정)","m":"명인제약(주)","gc":"118501ATB","g":"118501ATB","r":""},{"id":27,"b":"급여","t":"마약류의약품","c":"678000020","n":"노스판패취10㎍/h(부프레노르핀)_(4.5X6.8㎠/1매)","m":"한국먼디파마유한회사","gc":"120203CPC","g":"120203CPC","r":""},{"id":28,"b":"급여","t":"마약류의약품","c":"678000030","n":"노스판패취20㎍/h(부프레노르핀)_(7.2X7.2㎠/1매)","m":"한국먼디파마유한회사","gc":"120204CPC","g":"120204CPC","r":""},{"id":29,"b":"급여","t":"마약류의약품","c":"678000010","n":"노스판패취5㎍/h(부프레노르핀)_(4.5X4.5㎠/1매)","m":"한국먼디파마유한회사","gc":"120205CPC","g":"120205CPC","r":""},{"id":30,"b":"급여","t":"마약류의약품","c":"649801911","n":"부토판주사1밀리그람/밀리리터(부토르파놀타르타르산염)_(1mg/1mL)","m":"명문제약(주)","gc":"121130BIJ","g":"121130BIJ","r":""},{"id":31,"b":"급여","t":"마약류의약품","c":"649801921","n":"부토판주사2밀리그람/밀리리터(부토르파놀타르타르산염)_(2mg/1mL)","m":"명문제약(주)","gc":"121131BIJ","g":"121131BIJ","r":""},{"id":32,"b":"급여","t":"마약류의약품","c":"645302132","n":"포크랄시럽(포수클로랄)_(9.5g/95mL)","m":"한림제약(주)","gc":"130830ASY","g":"130830ASY","r":""},{"id":33,"b":"급여","t":"마약류의약품","c":"645302135","n":"포크랄시럽(포수클로랄)_(0.5g/5mL)","m":"한림제약(주)","gc":"130833ASY","g":"130833ASY","r":""},{"id":34,"b":"급여","t":"마약류의약품","c":"657200210","n":"리버티정10밀리그램(클로르디아제폭시드염산염)_(10mg/1정)","m":"환인제약(주)","gc":"131201ATB","g":"131201ATB","r":""},{"id":35,"b":"급여","t":"마약류의약품","c":"657200200","n":"리버티정5밀리그램(클로르디아제폭시드염산염)_(5mg/1정)","m":"환인제약(주)","gc":"131202ATB","g":"131202ATB","r":""},{"id":36,"b":"급여","t":"마약류의약품","c":"652100530","n":"센틸정5밀리그람(클로바잠)_(5mg/1정)","m":"(주)한독","gc":"135702ATB","g":"135702ATB","r":""},{"id":37,"b":"급여","t":"마약류의약품","c":"657202690","n":"환인클로나제팜정0.5밀리그램_(0.5mg/1정)","m":"환인제약(주)","gc":"136401ATB","g":"136401ATB","r":""},{"id":38,"b":"급여","t":"마약류의약품","c":"643308800","n":"리보트릴정(클로나제팜)_(0.5mg/1정)","m":"(주)종근당","gc":"136401ATB","g":"136401ATB","r":""},{"id":39,"b":"급여","t":"마약류의약품","c":"649801470","n":"명문인산코데인정_(코데인인산염수화물, 20mg/1정)","m":"명문제약(주)","gc":"137703ATB","g":"137703ATB","r":""},{"id":40,"b":"급여","t":"마약류의약품","c":"653100790","n":"비씨인산코데인정_(코데인인산염수화물, 20mg/1정)","m":"(주)비씨월드제약","gc":"137703ATB","g":"137703ATB","r":""},{"id":41,"b":"급여","t":"마약류의약품","c":"669800390","n":"구주인산코데인정_(코데인인산염수화물, 20mg/1정)","m":"구주제약(주)","gc":"137703ATB","g":"137703ATB","r":""},{"id":42,"b":"급여","t":"마약류의약품","c":"664900030","n":"데코인정(코데인인산염수화물)_(20mg/1정)","m":"성원애드콕제약(주)","gc":"137703ATB","g":"137703ATB","r":""},{"id":43,"b":"급여","t":"마약류의약품","c":"657802830","n":"하나인산코데인정_(코데인인산염수화물, 20mg/1정)","m":"하나제약(주)","gc":"137703ATB","g":"137703ATB","r":""},{"id":44,"b":"급여","t":"마약류의약품","c":"651900520","n":"명인디아제팜정10밀리그람_(10mg/1정)","m":"명인제약(주)","gc":"142901ATB","g":"142901ATB","r":""},{"id":45,"b":"급여","t":"마약류의약품","c":"671800270","n":"대원디아제팜정2밀리그램(수출명:디아잠정2밀리그램)(수출명2:트레즈콘정2밀리그램)_(2mg/1정)","m":"대원제약(주)","gc":"142902ATB","g":"142902ATB","r":""},{"id":46,"b":"급여","t":"마약류의약품","c":"651900530","n":"명인디아제팜정2밀리그람_(2mg/1정)","m":"명인제약(주)","gc":"142902ATB","g":"142902ATB","r":""},{"id":47,"b":"급여","t":"마약류의약품","c":"647800740","n":"삼진디아제팜정2밀리그람_(2mg/1정)","m":"삼진제약(주)","gc":"142902ATB","g":"142902ATB","r":""},{"id":48,"b":"급여","t":"마약류의약품","c":"651900540","n":"명인디아제팜정5밀리그람_(5mg/1정)","m":"명인제약(주)","gc":"142903ATB","g":"142903ATB","r":""},{"id":49,"b":"급여","t":"마약류의약품","c":"057200130","n":"바리움정5밀리그람(디아제팜)_(5mg/1정)","m":"지피테라퓨틱스코리아주식회사","gc":"142903ATB","g":"142903ATB","r":""},{"id":50,"b":"급여","t":"마약류의약품","c":"647800750","n":"삼진디아제팜정5밀리그람_(5mg/1정)","m":"삼진제약(주)","gc":"142903ATB","g":"142903ATB","r":""},{"id":51,"b":"급여","t":"마약류의약품","c":"647800761","n":"삼진디아제팜주_(10mg/2mL)","m":"삼진제약(주)","gc":"142930BIJ","g":"142930BIJ","r":""},{"id":52,"b":"급여","t":"마약류의약품","c":"657800350","n":"디코데서방정(디히드로코데인타르타르산염)_(60mg/1정)","m":"하나제약(주)","gc":"144901ATR","g":"144901ATR","r":""},{"id":53,"b":"급여","t":"마약류의약품","c":"642000510","n":"빅손정1밀리그람(에칠로플라제페이트)_(1mg/1정)","m":"현대약품(주)","gc":"156201ATB","g":"156201ATB","r":""},{"id":54,"b":"급여","t":"마약류의약품","c":"643300320","n":"데파스정1밀리그람(에티졸람)_(1mg/1정)","m":"(주)종근당","gc":"156501ATB","g":"156501ATB","r":""},{"id":55,"b":"급여","t":"마약류의약품","c":"643300310","n":"데파스정0.5밀리그람(에티졸람)_(0.5mg/1정)","m":"(주)종근당","gc":"156502ATB","g":"156502ATB","r":""},{"id":56,"b":"급여","t":"마약류의약품","c":"643300300","n":"데파스정0.25밀리그램(에티졸람)_(0.25mg/1정)","m":"(주)종근당","gc":"156503ATB","g":"156503ATB","r":""},{"id":57,"b":"급여","t":"마약류의약품","c":"667400511","n":"에토미데이트리푸로주_(20mg/10mL)","m":"비브라운코리아(주)","gc":"157030BIJ","g":"157030BIJ","r":""},{"id":58,"b":"급여","t":"마약류의약품","c":"649806240","n":"명문펜타닐패취12㎍/h(펜타닐)_(5.25㎠/1매)","m":"명문제약(주)","gc":"158209CPC","g":"158209CPC","r":""},{"id":59,"b":"급여","t":"마약류의약품","c":"659901030","n":"펜타듀르패취12ug/h(펜타닐)_(5㎠/1매)","m":"(주)한국팜비오","gc":"158209CPC","g":"158209CPC","r":""},{"id":60,"b":"급여","t":"마약류의약품","c":"645304800","n":"펜타덤패취12μg/h(펜타닐)_(2.5㎠/1매)","m":"한림제약(주)","gc":"158209CPC","g":"158209CPC","r":""},{"id":61,"b":"급여","t":"마약류의약품","c":"646900090","n":"듀로제식디트랜스패취12㎍/h(펜타닐)_(5.25㎠/1매)","m":"(주)한국얀센","gc":"158209CPC","g":"158209CPC","r":""},{"id":62,"b":"급여","t":"마약류의약품","c":"645304790","n":"펜타덤패취25μg/h(펜타닐)_(5㎠/1매)","m":"한림제약(주)","gc":"158210CPC","g":"158210CPC","r":""},{"id":63,"b":"급여","t":"마약류의약품","c":"659901020","n":"펜타듀르패취25μg/h(펜타닐)_(10㎠/1매)","m":"(주)한국팜비오","gc":"158210CPC","g":"158210CPC","r":""},{"id":64,"b":"급여","t":"마약류의약품","c":"646900100","n":"듀로제식디트랜스패취25μg/h(펜타닐)_(10.5㎠/1매)","m":"(주)한국얀센","gc":"158210CPC","g":"158210CPC","r":""},{"id":65,"b":"급여","t":"마약류의약품","c":"649806250","n":"명문펜타닐패취25㎍/h(펜타닐)_(10.5㎠/1매)","m":"명문제약(주)","gc":"158210CPC","g":"158210CPC","r":""},{"id":66,"b":"급여","t":"마약류의약품","c":"649806230","n":"명문펜타닐패취50㎍/h(펜타닐)_(21㎠/1매)","m":"명문제약(주)","gc":"158211CPC","g":"158211CPC","r":""},{"id":67,"b":"급여","t":"마약류의약품","c":"659901010","n":"펜타듀르패취50μg/h(펜타닐)_(20㎠/1매)","m":"(주)한국팜비오","gc":"158211CPC","g":"158211CPC","r":""},{"id":68,"b":"급여","t":"마약류의약품","c":"645304830","n":"펜타덤패취50μg/h(펜타닐)_(10㎠/1매)","m":"한림제약(주)","gc":"158211CPC","g":"158211CPC","r":""},{"id":69,"b":"급여","t":"마약류의약품","c":"646900110","n":"듀로제식디트랜스패취50㎍/h(펜타닐)_(21㎠/1매)","m":"(주)한국얀센","gc":"158211CPC","g":"158211CPC","r":""},{"id":70,"b":"급여","t":"마약류의약품","c":"645305180","n":"펜타덤패취100㎍/h(펜타닐)_(20㎠/1매)","m":"한림제약(주)","gc":"158213CPC","g":"158213CPC","r":""},{"id":71,"b":"급여","t":"마약류의약품","c":"659900990","n":"펜타듀르패취100μg/h(펜타닐)_(40㎠/1매)","m":"(주)한국팜비오","gc":"158213CPC","g":"158213CPC","r":""},{"id":72,"b":"급여","t":"마약류의약품","c":"646901010","n":"듀로제식디트랜스패취100μg/h(펜타닐)_(42㎠/1매)","m":"(주)한국얀센","gc":"158213CPC","g":"158213CPC","r":""},{"id":73,"b":"급여","t":"마약류의약품","c":"642000770","n":"액틱구강정200마이크로그램(구연산펜타닐)_(0.3142mg/1정)","m":"현대약품(주)","gc":"158305ATC","g":"158305ATC","r":""},{"id":74,"b":"급여","t":"마약류의약품","c":"653103370","n":"나르코설하정200마이크로그램(펜타닐시트르산염)_(0.3142mg/1정)","m":"(주)비씨월드제약","gc":"158305ATL","g":"158305ATL","r":""},{"id":75,"b":"급여","t":"마약류의약품","c":"674900490","n":"앱스트랄설하정200마이크로그램(펜타닐시트르산염)_(0.3142mg/1정)","m":"한국메나리니(주)","gc":"158305ATL","g":"158305ATL","r":""},{"id":76,"b":"급여","t":"마약류의약품","c":"642000780","n":"액틱구강정400마이크로그램(구연산펜타닐)_(0.6284mg/1정)","m":"현대약품(주)","gc":"158306ATC","g":"158306ATC","r":""},{"id":77,"b":"급여","t":"마약류의약품","c":"674900510","n":"앱스트랄설하정400마이크로그램(펜타닐시트르산염)_(0.6284mg/1정)","m":"한국메나리니(주)","gc":"158306ATL","g":"158306ATL","r":""},{"id":78,"b":"급여","t":"마약류의약품","c":"642000790","n":"액틱구강정600마이크로그램(구연산펜타닐)_(0.9426mg/1정)","m":"현대약품(주)","gc":"158307ATC","g":"158307ATC","r":""},{"id":79,"b":"급여","t":"마약류의약품","c":"642000800","n":"액틱구강정800마이크로그램(구연산펜타닐)_(1.2568mg/1정)","m":"현대약품(주)","gc":"158308ATC","g":"158308ATC","r":""},{"id":80,"b":"급여","t":"마약류의약품","c":"626900400","n":"펜토라박칼정200마이크로그램(펜타닐시트르산염)_(0.314mg/1정)","m":"(주)한독테바","gc":"158313ATC","g":"158313ATC","r":""},{"id":81,"b":"급여","t":"마약류의약품","c":"626900410","n":"펜토라박칼정400마이크로그램(펜타닐시트르산염)_(0.628mg/1정)","m":"(주)한독테바","gc":"158314ATC","g":"158314ATC","r":""},{"id":82,"b":"급여","t":"마약류의약품","c":"659901100","n":"펜타칸설하정 400마이크로그램 (펜타닐시트르산염)_(0.63mg/1정)","m":"(주)한국팜비오","gc":"158314ATL","g":"158314ATL","r":""},{"id":83,"b":"급여","t":"마약류의약품","c":"626900420","n":"펜토라박칼정600마이크로그램(펜타닐시트르산염)_(0.943mg/1정)","m":"(주)한독테바","gc":"158315ATC","g":"158315ATC","r":""},{"id":84,"b":"급여","t":"마약류의약품","c":"626900430","n":"펜토라박칼정800마이크로그램(펜타닐시트르산염)_(1.257mg/1정)","m":"(주)한독테바","gc":"158316ATC","g":"158316ATC","r":""},{"id":85,"b":"급여","t":"마약류의약품","c":"626900390","n":"펜토라박칼정100마이크로그램(펜타닐시트르산염)_(0.157mg/1정)","m":"(주)한독테바","gc":"158317ATC","g":"158317ATC","r":""},{"id":86,"b":"급여","t":"마약류의약품","c":"653103320","n":"나르코설하정100마이크로그램(펜타닐시트르산염)_(0.1571mg/1정)","m":"(주)비씨월드제약","gc":"158321ATL","g":"158321ATL","r":""},{"id":87,"b":"급여","t":"마약류의약품","c":"674900480","n":"앱스트랄설하정100마이크로그램(펜타닐시트르산염)_(0.1571mg/1정)","m":"한국메나리니(주)","gc":"158321ATL","g":"158321ATL","r":""},{"id":88,"b":"급여","t":"마약류의약품","c":"653103380","n":"나르코설하정300마이크로그램(펜타닐시트르산염)_(0.4713mg/1정)","m":"(주)비씨월드제약","gc":"158322ATL","g":"158322ATL","r":""},{"id":89,"b":"급여","t":"마약류의약품","c":"674900500","n":"앱스트랄설하정300마이크로그램(펜타닐시트르산염)_(0.4173mg/1정)","m":"한국메나리니(주)","gc":"158322ATL","g":"158322ATL","r":""},{"id":90,"b":"급여","t":"마약류의약품","c":"657803211","n":"하나구연산펜타닐주사_(78.5μg/1mL/앰플)","m":"하나제약(주)","gc":"158330BIJ","g":"158330BIJ","r":""},{"id":91,"b":"급여","t":"마약류의약품","c":"645303281","n":"한림펜타닐주사(구연산펜타닐)_(78.5μg/1mL)","m":"한림제약(주)","gc":"158330BIJ","g":"158330BIJ","r":""},{"id":92,"b":"급여","t":"마약류의약품","c":"669800033","n":"구주구연산펜타닐주사_(0.157mg/2mL)","m":"구주제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":93,"b":"급여","t":"마약류의약품","c":"645103351","n":"대한펜타닐주사액_(펜타닐시트르산염, 0.1mg/2mL)","m":"대한약품공업(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":94,"b":"급여","t":"마약류의약품","c":"649800801","n":"명문구연산펜타닐주사_(0.157mg/2mL/앰플)","m":"명문제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":95,"b":"급여","t":"마약류의약품","c":"649805131","n":"명문구연산펜타닐주사_(0.157mg/2mL/병)","m":"명문제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":96,"b":"급여","t":"마약류의약품","c":"653100391","n":"비씨펜타닐시트르산염주사_(0.157mg/2mL/앰플)","m":"(주)비씨월드제약","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":97,"b":"급여","t":"마약류의약품","c":"653102471","n":"비씨펜타닐시트르산염주사_(0.157mg/2mL/병)","m":"(주)비씨월드제약","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":98,"b":"급여","t":"마약류의약품","c":"657802271","n":"하나구연산펜타닐주사_(0.157mg/2mL/앰플)","m":"하나제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":99,"b":"급여","t":"마약류의약품","c":"657802273","n":"하나구연산펜타닐주사_(0.157mg/2mL/앰플(P))","m":"하나제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":100,"b":"급여","t":"마약류의약품","c":"645302781","n":"한림펜타닐주사(구연산펜타닐)_(0.157mg/2mL)","m":"한림제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":101,"b":"급여","t":"마약류의약품","c":"645302783","n":"한림펜타닐주사(펜타닐시트르산염)_(0.157mg/2mL/앰플(PP))","m":"한림제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":102,"b":"급여","t":"마약류의약품","c":"669804761","n":"구주펜타닐시트르산염주사(바이알)_(0.157mg/2mL)","m":"구주제약(주)","gc":"158331BIJ","g":"158331BIJ","r":""},{"id":103,"b":"급여","t":"마약류의약품","c":"669800043","n":"구주구연산펜타닐주사_(0.785mg/10mL)","m":"구주제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":104,"b":"급여","t":"마약류의약품","c":"645102991","n":"대한펜타닐주사액_(펜타닐시트르산염, 0.5mg/10mL)","m":"대한약품공업(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":105,"b":"급여","t":"마약류의약품","c":"649805091","n":"명문구연산펜타닐주사_(0.785mg/10mL/병)","m":"명문제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":106,"b":"급여","t":"마약류의약품","c":"649803851","n":"명문구연산펜타닐주사_(0.785mg/10mL/앰플)","m":"명문제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":107,"b":"급여","t":"마약류의약품","c":"653102381","n":"비씨펜타닐시트르산염주사_(0.785mg/10mL/병)","m":"(주)비씨월드제약","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":108,"b":"급여","t":"마약류의약품","c":"657802281","n":"하나구연산펜타닐주사_(0.785mg/10mL/앰플)","m":"하나제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":109,"b":"급여","t":"마약류의약품","c":"657802283","n":"하나구연산펜타닐주사_(0.785mg/10mL/앰플(P))","m":"하나제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":110,"b":"급여","t":"마약류의약품","c":"645304081","n":"한림펜타닐주사(구연산펜타닐)_(0.785mg/10mL/병)","m":"한림제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":111,"b":"급여","t":"마약류의약품","c":"645302791","n":"한림펜타닐주사(구연산펜타닐)_(0.785mg/10mL/앰플)","m":"한림제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":112,"b":"급여","t":"마약류의약품","c":"645302794","n":"한림펜타닐주사(펜타닐시트르산염)_(0.785mg/10mL/앰플(PP))","m":"한림제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":113,"b":"급여","t":"마약류의약품","c":"669804771","n":"구주펜타닐시트르산염주사(바이알)_(0.785mg/10mL)","m":"구주제약(주)","gc":"158332BIJ","g":"158332BIJ","r":""},{"id":114,"b":"급여","t":"마약류의약품","c":"645103001","n":"대한펜타닐주사액_(펜타닐시트르산염, 1mg/20mL)","m":"대한약품공업(주)","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":115,"b":"급여","t":"마약류의약품","c":"649805101","n":"명문구연산펜타닐주사_(1.57mg/20mL/병)","m":"명문제약(주)","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":116,"b":"급여","t":"마약류의약품","c":"653102391","n":"비씨펜타닐시트르산염주사_(1.57mg/20mL/병)","m":"(주)비씨월드제약","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":117,"b":"급여","t":"마약류의약품","c":"657802294","n":"하나구연산펜타닐주사_(1.57mg/20mL/앰플(P))","m":"하나제약(주)","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":118,"b":"급여","t":"마약류의약품","c":"645304091","n":"한림펜타닐주사(구연산펜타닐)_(1.57mg/20mL/병)","m":"한림제약(주)","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":119,"b":"급여","t":"마약류의약품","c":"645304093","n":"한림펜타닐주사(펜타닐시트르산염)_(1.57mg/20mL/앰플(PP))","m":"한림제약(주)","gc":"158333BIJ","g":"158333BIJ","r":""},{"id":120,"b":"급여","t":"마약류의약품","c":"657805291","n":"하나구연산펜타닐주사_(2.355mg/30mL)","m":"하나제약(주)","gc":"158334BIJ","g":"158334BIJ","r":""},{"id":121,"b":"급여","t":"마약류의약품","c":"653103051","n":"비씨펜타닐시트르산염주사_(2.355mg/30mL)","m":"(주)비씨월드제약","gc":"158334BIJ","g":"158334BIJ","r":""},{"id":122,"b":"급여","t":"마약류의약품","c":"659901120","n":"펜타칸설하정 133마이크로그램(펜타닐시트르산염)_(0.21mg/1정)","m":"(주)한국팜비오","gc":"158337ATL","g":"158337ATL","r":""},{"id":123,"b":"급여","t":"마약류의약품","c":"659901090","n":"펜타칸설하정 267마이크로그램(펜타닐시트르산염)_(0.42mg/1정)","m":"(주)한국팜비오","gc":"158338ATL","g":"158338ATL","r":""},{"id":124,"b":"급여","t":"마약류의약품","c":"657200130","n":"라제팜정(플루니트라제팜)_(1mg/1정)","m":"환인제약(주)","gc":"160601ATB","g":"160601ATB","r":""},{"id":125,"b":"급여","t":"마약류의약품","c":"651900330","n":"루나팜정(플루니트라제팜)_(1mg/1정)","m":"명인제약(주)","gc":"160601ATB","g":"160601ATB","r":""},{"id":126,"b":"급여","t":"마약류의약품","c":"642800250","n":"달마돔정(플루라제팜염산염)_(15mg/1정)","m":"고려제약(주)","gc":"161801ATB","g":"161801ATB","r":""},{"id":127,"b":"급여","t":"마약류의약품","c":"641608231","n":"대웅케타민주(케타민염산염)_(0.11536g/2mL)","m":"(주)대웅제약","gc":"179530BIJ","g":"179530BIJ","r":""},{"id":128,"b":"급여","t":"마약류의약품","c":"670604343","n":"휴온스케타민염산염주사50밀리그램/밀리리터(앰플)_(0.2884g/5mL)","m":"(주)휴온스","gc":"179532BIJ","g":"179532BIJ","r":""},{"id":129,"b":"급여","t":"마약류의약품","c":"670603583","n":"휴온스케타민염산염주사(수출명:KESIAInj.,KWANGMYUNGKESIA.Inj.)_(0.5768g/10mL)","m":"(주)휴온스","gc":"179533BIJ","g":"179533BIJ","r":""},{"id":130,"b":"급여","t":"마약류의약품","c":"642901160","n":"아티반정1밀리그람(로라제팜)_(1mg/1정)","m":"일동제약(주)","gc":"185501ATB","g":"185501ATB","r":""},{"id":131,"b":"급여","t":"마약류의약품","c":"657200190","n":"로라반정1밀리그램(로라제팜)_(1mg/1정)","m":"환인제약(주)","gc":"185501ATB","g":"185501ATB","r":""},{"id":132,"b":"급여","t":"마약류의약품","c":"651901320","n":"스리반정1밀리그램(로라제팜)_(1mg/1정)","m":"명인제약(주)","gc":"185501ATB","g":"185501ATB","r":""},{"id":133,"b":"급여","t":"마약류의약품","c":"657200180","n":"로라반정0.5밀리그램(로라제팜)_(0.5mg/1정)","m":"환인제약(주)","gc":"185504ATB","g":"185504ATB","r":""},{"id":134,"b":"급여","t":"마약류의약품","c":"642901150","n":"아티반정0.5밀리그람(로라제팜)_(0.5mg/1정)","m":"일동제약(주)","gc":"185504ATB","g":"185504ATB","r":""},{"id":135,"b":"급여","t":"마약류의약품","c":"651901310","n":"스리반정0.5밀리그램(로라제팜)_(0.5mg/1정)","m":"명인제약(주)","gc":"185504ATB","g":"185504ATB","r":""},{"id":136,"b":"급여","t":"마약류의약품","c":"642901181","n":"아티반주사(로라제팜)_(2mg/0.5mL)","m":"일동제약(주)","gc":"185530BIJ","g":"185530BIJ","r":""},{"id":137,"b":"급여","t":"마약류의약품","c":"647806101","n":"삼진로라제팜주_(4mg/1mL)","m":"삼진제약(주)","gc":"185531BIJ","g":"185531BIJ","r":""},{"id":138,"b":"급여","t":"마약류의약품","c":"642901191","n":"아티반주사(로라제팜)_(4mg/1mL)","m":"일동제약(주)","gc":"185531BIJ","g":"185531BIJ","r":""},{"id":139,"b":"급여","t":"마약류의약품","c":"651903650","n":"메디키넷리타드캡슐10mg(메틸페니데이트염산염)_(10mg/1캡슐)","m":"명인제약(주)","gc":"193201ACR","g":"193201ACR","r":""},{"id":140,"b":"급여","t":"마약류의약품","c":"651902300","n":"페로스핀정10밀리그램(메틸페니데이트염산염)_(10mg/1정)","m":"명인제약(주)","gc":"193201ATB","g":"193201ATB","r":""},{"id":141,"b":"급여","t":"마약류의약품","c":"657200860","n":"페니드정10밀리그램(메틸페니데이트염산염)_(10mg/1정)","m":"환인제약(주)","gc":"193201ATB","g":"193201ATB","r":""},{"id":142,"b":"급여","t":"마약류의약품","c":"651903630","n":"메디키넷리타드캡슐5mg(메틸페니데이트염산염)_(5mg/1캡슐)","m":"명인제약(주)","gc":"193202ACR","g":"193202ACR","r":""},{"id":143,"b":"급여","t":"마약류의약품","c":"651904340","n":"페로스핀정5mg(메틸페니데이트염산염)_(5mg/1정)","m":"명인제약(주)","gc":"193202ATB","g":"193202ATB","r":""},{"id":144,"b":"급여","t":"마약류의약품","c":"657200850","n":"페니드정5밀리그램(메틸페니데이트염산염)_(5mg/1정)","m":"환인제약(주)","gc":"193202ATB","g":"193202ATB","r":""},{"id":145,"b":"급여","t":"마약류의약품","c":"646902360","n":"콘서타OROS서방정18밀리그램(메틸페니데이트염산염)_(18mg/1정)","m":"(주)한국얀센","gc":"193203ATR","g":"193203ATR","r":""},{"id":146,"b":"급여","t":"마약류의약품","c":"646902060","n":"콘서타OROS서방정36밀리그램(메틸페니데이트염산염)_(36mg/1정)","m":"(주)한국얀센","gc":"193204ATR","g":"193204ATR","r":""},{"id":147,"b":"급여","t":"마약류의약품","c":"651903670","n":"메디키넷리타드캡슐20mg(메틸페니데이트염산염)_(20mg/1캡슐)","m":"명인제약(주)","gc":"193205ACR","g":"193205ACR","r":""},{"id":148,"b":"급여","t":"마약류의약품","c":"646902370","n":"콘서타OROS서방정27밀리그램(메틸페니데이트염산염)_(27mg/1정)","m":"(주)한국얀센","gc":"193206ATR","g":"193206ATR","r":""},{"id":149,"b":"급여","t":"마약류의약품","c":"651903660","n":"메디키넷리타드캡슐30mg(메틸페니데이트염산염)_(30mg/1캡슐)","m":"명인제약(주)","gc":"193207ACR","g":"193207ACR","r":""},{"id":150,"b":"급여","t":"마약류의약품","c":"651903640","n":"메디키넷리타드캡슐40mg(메틸페니데이트염산염)_(40mg/1캡슐)","m":"명인제약(주)","gc":"193208ACR","g":"193208ACR","r":""},{"id":151,"b":"급여","t":"마약류의약품","c":"646902070","n":"콘서타OROS서방정54밀리그램(메틸페니데이트염산염)_(54mg/1정)","m":"(주)한국얀센","gc":"193209ATR","g":"193209ATR","r":""},{"id":152,"b":"급여","t":"마약류의약품","c":"657800811","n":"바스캄주(미다졸람)_(3mg/3mL)","m":"하나제약(주)","gc":"195230BIJ","g":"195230BIJ","r":""},{"id":153,"b":"급여","t":"마약류의약품","c":"642200691","n":"부광미다졸람주사_(3mg/3mL)","m":"부광약품(주)","gc":"195230BIJ","g":"195230BIJ","r":""},{"id":154,"b":"급여","t":"마약류의약품","c":"649801741","n":"미다컴주5밀리그람(미다졸람)_(5mg/5mL)","m":"명문제약(주)","gc":"195231BIJ","g":"195231BIJ","r":""},{"id":155,"b":"급여","t":"마약류의약품","c":"670605401","n":"미졸람주1mg/ml(미다졸람)_(5mg/5mL)","m":"(주)휴온스","gc":"195231BIJ","g":"195231BIJ","r":""},{"id":156,"b":"급여","t":"마약류의약품","c":"657800821","n":"바스캄주(미다졸람)_(5mg/5mL)","m":"하나제약(주)","gc":"195231BIJ","g":"195231BIJ","r":""},{"id":157,"b":"급여","t":"마약류의약품","c":"642200701","n":"부광미다졸람주사_(5mg/5mL)","m":"부광약품(주)","gc":"195231BIJ","g":"195231BIJ","r":""},{"id":158,"b":"급여","t":"마약류의약품","c":"657800801","n":"바스캄주15밀리그람(미다졸람)","m":"하나제약(주)","gc":"195232BIJ","g":"195232BIJ","r":""},{"id":159,"b":"급여","t":"마약류의약품","c":"642200711","n":"부광미다졸람주사15밀리그램/3밀리리터_(15mg/3mL)","m":"부광약품(주)","gc":"195232BIJ","g":"195232BIJ","r":""},{"id":160,"b":"급여","t":"마약류의약품","c":"649801721","n":"미다컴주15밀리그람(미다졸람)_(15mg/3mL)","m":"명문제약(주)","gc":"195232BIJ","g":"195232BIJ","r":""},{"id":161,"b":"급여","t":"마약류의약품","c":"650500441","n":"제일모르핀염산염주사액_(모르핀염산염수화물, 5mg/0.5mL)","m":"(주)제일제약","gc":"197230BIJ","g":"197230BIJ","r":""},{"id":162,"b":"급여","t":"마약류의약품","c":"649801294","n":"명문모르핀염산염수화물주사_(10mg/1mL)","m":"명문제약(주)","gc":"197231BIJ","g":"197231BIJ","r":""},{"id":163,"b":"급여","t":"마약류의약품","c":"657801481","n":"염몰핀주사(모르핀염산염수화물)_(10mg/1mL)","m":"하나제약(주)","gc":"197231BIJ","g":"197231BIJ","r":""},{"id":164,"b":"급여","t":"마약류의약품","c":"650500451","n":"제일모르핀염산염주사액_(모르핀염산염수화물, 10mg/1mL)","m":"(주)제일제약","gc":"197231BIJ","g":"197231BIJ","r":""},{"id":165,"b":"급여","t":"마약류의약품","c":"657801450","n":"엠에스알서방정10밀리그람(황산모르핀)_(모르핀황산염수화물, 10mg/1정)","m":"하나제약(주)","gc":"197301ATR","g":"197301ATR","r":""},{"id":166,"b":"급여","t":"마약류의약품","c":"657801460","n":"엠에스알서방정30밀리그램(모르핀황산염수화물)_(30mg/1정)","m":"하나제약(주)","gc":"197302ATR","g":"197302ATR","r":""},{"id":167,"b":"급여","t":"마약류의약품","c":"657802960","n":"황몰핀정(모르핀황산염수화물)_(15mg/1정)","m":"하나제약(주)","gc":"197305ATB","g":"197305ATB","r":""},{"id":168,"b":"급여","t":"마약류의약품","c":"664900410","n":"에스몰핀정(모르핀황산염수화물)_(15mg/1정)","m":"성원애드콕제약(주)","gc":"197305ATB","g":"197305ATB","r":""},{"id":169,"b":"급여","t":"마약류의약품","c":"653103641","n":"비씨모르핀황산염수화물주사1mg/mL(바이알)_(1mg/1mL)","m":"(주)비씨월드제약","gc":"197330BIJ","g":"197330BIJ","r":""},{"id":170,"b":"급여","t":"마약류의약품","c":"657805711","n":"황몰핀주사10mg/mL(모르핀황산염수화물)_(10mg/1mL)","m":"하나제약(주)","gc":"197331BIJ","g":"197331BIJ","r":""},{"id":171,"b":"급여","t":"마약류의약품","c":"653101951","n":"비씨모르핀황산염수화물주사10mg_(10mg/1mL)","m":"(주)비씨월드제약","gc":"197331BIJ","g":"197331BIJ","r":""},{"id":172,"b":"급여","t":"마약류의약품","c":"653103651","n":"비씨모르핀황산염수화물주사1mg/mL(바이알)_(5mg/5mL)","m":"(주)비씨월드제약","gc":"197332BIJ","g":"197332BIJ","r":""},{"id":173,"b":"급여","t":"마약류의약품","c":"649803891","n":"스토몰주사1밀리그람/밀리리터(모르핀황산염수화물)_(5mg/5mL)","m":"명문제약(주)","gc":"197332BIJ","g":"197332BIJ","r":""},{"id":174,"b":"급여","t":"마약류의약품","c":"645302943","n":"한림모르핀황산염수화물주사_(5mg/5mL)","m":"한림제약(주)","gc":"197332BIJ","g":"197332BIJ","r":""},{"id":175,"b":"급여","t":"마약류의약품","c":"657803031","n":"황몰핀주사1밀리그람/밀리리터(모르핀황산염수화물)_(5mg/5mL)","m":"하나제약(주)","gc":"197332BIJ","g":"197332BIJ","r":""},{"id":176,"b":"급여","t":"마약류의약품","c":"653101941","n":"비씨모르핀황산염수화물주사15mg/ml_(15mg/1mL)","m":"(주)비씨월드제약","gc":"197334BIJ","g":"197334BIJ","r":""},{"id":177,"b":"급여","t":"마약류의약품","c":"649802161","n":"스토몰주사20밀리그람(모르핀황산염수화물)_(20mg/2mL)","m":"명문제약(주)","gc":"197335BIJ","g":"197335BIJ","r":""},{"id":178,"b":"급여","t":"마약류의약품","c":"653101681","n":"하이몰주사20밀리그람(황산모르핀)_(20mg/2mL)","m":"(주)비씨월드제약","gc":"197335BIJ","g":"197335BIJ","r":""},{"id":179,"b":"급여","t":"마약류의약품","c":"653102591","n":"비씨모르핀황산염수화물주사15mg/ml_(30mg/2mL)","m":"(주)비씨월드제약","gc":"197336BIJ","g":"197336BIJ","r":""},{"id":180,"b":"급여","t":"마약류의약품","c":"657804871","n":"황몰핀주사15mg/mL(모르핀황산염수화물)_(30mg/2mL)","m":"하나제약(주)","gc":"197336BIJ","g":"197336BIJ","r":""},{"id":181,"b":"급여","t":"마약류의약품","c":"649803881","n":"스토몰주사1밀리그람/밀리리터(모르핀황산염수화물)_(10mg/10mL)","m":"명문제약(주)","gc":"197339BIJ","g":"197339BIJ","r":""},{"id":182,"b":"급여","t":"마약류의약품","c":"653103101","n":"비씨모르핀황산염수화물주사10mg(바이알)_(0.1g/10mL)","m":"(주)비씨월드제약","gc":"197340BIJ","g":"197340BIJ","r":""},{"id":183,"b":"급여","t":"마약류의약품","c":"649800051","n":"날페인주사10밀리그램(날부핀염산염)_(10mg/1mL)","m":"명문제약(주)","gc":"198930BIJ","g":"198930BIJ","r":""},{"id":184,"b":"급여","t":"마약류의약품","c":"657802531","n":"하나염산날부핀주10밀리그람_(10mg/1mL)","m":"하나제약(주)","gc":"198930BIJ","g":"198930BIJ","r":""},{"id":185,"b":"급여","t":"마약류의약품","c":"645301221","n":"엔토발주100밀리그람(펜토바르비탈나트륨)_(0.1g/2mL)","m":"한림제약(주)","gc":"210630BIJ","g":"210630BIJ","r":""},{"id":186,"b":"급여","t":"마약류의약품","c":"657802741","n":"하나염산페치딘주사_(25mg/0.5mL)","m":"하나제약(주)","gc":"211530BIJ","g":"211530BIJ","r":""},{"id":187,"b":"급여","t":"마약류의약품","c":"650500481","n":"제일페티딘염산염주사액_(25mg/0.5mL)","m":"(주)제일제약","gc":"211530BIJ","g":"211530BIJ","r":""},{"id":188,"b":"급여","t":"마약류의약품","c":"653100771","n":"비씨염산페치딘주사액_(50mg/1mL)","m":"(주)비씨월드제약","gc":"211531BIJ","g":"211531BIJ","r":""},{"id":189,"b":"급여","t":"마약류의약품","c":"657802751","n":"하나염산페치딘주사_(50mg/1mL)","m":"하나제약(주)","gc":"211531BIJ","g":"211531BIJ","r":""},{"id":190,"b":"급여","t":"마약류의약품","c":"649801381","n":"명문염산페치딘주사_(50mg/1mL)","m":"명문제약(주)","gc":"211531BIJ","g":"211531BIJ","r":""},{"id":191,"b":"급여","t":"마약류의약품","c":"650500491","n":"제일페티딘염산염주사액_(50mg/1mL)","m":"(주)제일제약","gc":"211531BIJ","g":"211531BIJ","r":""},{"id":192,"b":"급여","t":"마약류의약품","c":"657802870","n":"하나페노바르비탈정_(30mg/1정)","m":"하나제약(주)","gc":"211701ATB","g":"211701ATB","r":""},{"id":193,"b":"급여","t":"마약류의약품","c":"650500841","n":"제일페노바르비탈주사액(페노바르비탈나트륨)_(0.1g/1mL)","m":"(주)제일제약","gc":"211830BIJ","g":"211830BIJ","r":""},{"id":194,"b":"급여","t":"마약류의약품","c":"657804561","n":"아네폴주사(프로포폴)_(50mg/5mL)","m":"하나제약(주)","gc":"219830BIJ","g":"219830BIJ","r":""},{"id":195,"b":"급여","t":"마약류의약품","c":"653406111","n":"포폴주사(프로포폴)(앰플)_(50mg/5mL)","m":"동국제약(주)","gc":"219830BIJ","g":"219830BIJ","r":""},{"id":196,"b":"급여","t":"마약류의약품","c":"657804571","n":"아네폴주사(프로포폴)_(80mg/8mL)","m":"하나제약(주)","gc":"219831BIJ","g":"219831BIJ","r":""},{"id":197,"b":"급여","t":"마약류의약품","c":"653403541","n":"포폴주사(프로포폴)(앰플)_(80mg/8mL)","m":"동국제약(주)","gc":"219831BIJ","g":"219831BIJ","r":""},{"id":198,"b":"급여","t":"마약류의약품","c":"671805073","n":"프리폴-엠시티주(프로포폴)_(0.12g/12mL)","m":"대원제약(주)","gc":"219833BIJ","g":"219833BIJ","r":""},{"id":199,"b":"급여","t":"마약류의약품","c":"653402351","n":"포폴주사(프로포폴)(앰플)_(0.12g/12mL)","m":"동국제약(주)","gc":"219833BIJ","g":"219833BIJ","r":""},{"id":200,"b":"급여","t":"마약류의약품","c":"657804591","n":"아네폴주사(프로포폴)_(0.12g/12mL)","m":"하나제약(주)","gc":"219833BIJ","g":"219833BIJ","r":""},{"id":201,"b":"급여","t":"마약류의약품","c":"650901871","n":"프레조폴엠시티1%주(프로포폴)(앰플)_(0.15g/15mL)","m":"프레지니우스카비코리아(주)","gc":"219834BIJ","g":"219834BIJ","r":""},{"id":202,"b":"급여","t":"마약류의약품","c":"671805661","n":"프리폴-엠시티주(프로포폴)_(0.15g/15mL)","m":"대원제약(주)","gc":"219834BIJ","g":"219834BIJ","r":""},{"id":203,"b":"급여","t":"마약류의약품","c":"667400841","n":"비.브라운 프로포폴-리푸로1%주_(0.2g/20mL)","m":"비브라운코리아(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":204,"b":"급여","t":"마약류의약품","c":"667400821","n":"비.브라운프로포폴-리푸로1%주(앰플)_(0.2g/20mL)","m":"비브라운코리아(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":205,"b":"급여","t":"마약류의약품","c":"653402371","n":"포폴주사(프로포폴)(앰플)_(0.2g/20mL)","m":"동국제약(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":206,"b":"급여","t":"마약류의약품","c":"650902041","n":"프레조폴엠시티1%주(프로포폴)(바이알)_(0.2g/20mL)","m":"프레지니우스카비코리아(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":207,"b":"급여","t":"마약류의약품","c":"650901851","n":"프레조폴엠시티1%주(프로포폴)(앰플)_(0.2g/20mL)","m":"프레지니우스카비코리아(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":208,"b":"급여","t":"마약류의약품","c":"671805083","n":"프리폴-엠시티주(프로포폴)_(0.2g/20mL)","m":"대원제약(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":209,"b":"급여","t":"마약류의약품","c":"657804611","n":"아네폴주사(프로포폴)_(0.2g/20mL)","m":"하나제약(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":210,"b":"급여","t":"마약류의약품","c":"667400811","n":"비.브라운 프로포폴-리푸로1%주_(0.5g/50mL)","m":"비브라운코리아(주)","gc":"219836BIJ","g":"219836BIJ","r":""},{"id":211,"b":"급여","t":"마약류의약품","c":"671805092","n":"프리폴-엠시티주(프로포폴)_(0.5g/50mL)","m":"대원제약(주)","gc":"219836BIJ","g":"219836BIJ","r":""},{"id":212,"b":"급여","t":"마약류의약품","c":"650901861","n":"프레조폴엠시티1%주(프로포폴)(바이알)_(0.5g/50mL)","m":"프레지니우스카비코리아(주)","gc":"219836BIJ","g":"219836BIJ","r":""},{"id":213,"b":"급여","t":"마약류의약품","c":"653402331","n":"포폴주사(프로포폴)(바이알)_(0.5g/50mL)","m":"동국제약(주)","gc":"219836BIJ","g":"219836BIJ","r":""},{"id":214,"b":"급여","t":"마약류의약품","c":"671805811","n":"프리폴-엠시티주2%(프로포폴)_(1g/50mL)","m":"대원제약(주)","gc":"219838BIJ","g":"219838BIJ","r":""},{"id":215,"b":"급여","t":"마약류의약품","c":"650901841","n":"프레조폴엠시티2%주(프로포폴)(바이알)_(1g/50mL)","m":"프레지니우스카비코리아(주)","gc":"219838BIJ","g":"219838BIJ","r":""},{"id":216,"b":"급여","t":"마약류의약품","c":"653101031","n":"수펜탈주사50마이크로그람/밀리리터(구연산수펜타닐)_(75㎍/1mL)","m":"(주)비씨월드제약","gc":"232530BIJ","g":"232530BIJ","r":""},{"id":217,"b":"급여","t":"마약류의약품","c":"653101021","n":"수펜탈주사50마이크로그람/밀리리터(구연산수펜타닐)_(0.375mg/5mL)","m":"(주)비씨월드제약","gc":"232531BIJ","g":"232531BIJ","r":""},{"id":218,"b":"급여","t":"마약류의약품","c":"657202920","n":"트리람정0.125밀리그램(트리아졸람)_(0.125mg/1정)","m":"환인제약(주)","gc":"243501ATB","g":"243501ATB","r":""},{"id":219,"b":"급여","t":"마약류의약품","c":"651901770","n":"졸민정0.125밀리그람(트리아졸람)_(0.125mg/1정)","m":"명인제약(주)","gc":"243501ATB","g":"243501ATB","r":""},{"id":220,"b":"급여","t":"마약류의약품","c":"651901780","n":"졸민정0.25밀리그램(트리아졸람)_(0.25mg/1정)","m":"명인제약(주)","gc":"243502ATB","g":"243502ATB","r":""},{"id":221,"b":"급여","t":"마약류의약품","c":"657200830","n":"트리람정0.25밀리그램(트리아졸람)_(0.25mg/1정)","m":"환인제약(주)","gc":"243502ATB","g":"243502ATB","r":""},{"id":222,"b":"급여","t":"마약류의약품","c":"652100640","n":"스틸녹스정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"(주)한독","gc":"250501ATB","g":"250501ATB","r":""},{"id":223,"b":"급여","t":"마약류의약품","c":"643502320","n":"졸피드정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"한미약품(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":224,"b":"급여","t":"마약류의약품","c":"649507420","n":"스립정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"유니메드제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":225,"b":"급여","t":"마약류의약품","c":"642801200","n":"졸피움정(졸피뎀타르타르산염)_(10mg/1정)","m":"고려제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":226,"b":"급여","t":"마약류의약품","c":"649806810","n":"스틸렉스정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"명문제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":227,"b":"급여","t":"마약류의약품","c":"643903920","n":"산도스졸피뎀정10mg(주석산졸피뎀)_(10mg/1정)","m":"삼일제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":228,"b":"급여","t":"마약류의약품","c":"657808310","n":"졸피원정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"하나제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":229,"b":"급여","t":"마약류의약품","c":"651901790","n":"졸피신정10mg(졸피뎀타르타르산염)_(10mg/1정)","m":"명인제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":230,"b":"급여","t":"마약류의약품","c":"657200670","n":"졸피람정10밀리그램(졸피뎀타르타르산염)_(10mg/1정)","m":"환인제약(주)","gc":"250501ATB","g":"250501ATB","r":""},{"id":231,"b":"급여","t":"마약류의약품","c":"653003460","n":"파마주석산졸피뎀정(졸피뎀타르타르산염)_(10mg/1정)","m":"(주)한국파마","gc":"250501ATB","g":"250501ATB","r":""},{"id":232,"b":"급여","t":"마약류의약품","c":"649507410","n":"스립정5밀리그램(졸피뎀타르타르산염)_(5mg/1정)","m":"유니메드제약(주)","gc":"250502ATB","g":"250502ATB","r":""},{"id":233,"b":"급여","t":"마약류의약품","c":"643507160","n":"졸피드정5밀리그램(졸피뎀타르타르산염)_(5mg/1정)","m":"한미약품(주)","gc":"250502ATB","g":"250502ATB","r":""},{"id":234,"b":"급여","t":"마약류의약품","c":"651904470","n":"졸피신정5mg(졸피뎀타르타르산염)_(5mg/1정)","m":"명인제약(주)","gc":"250502ATB","g":"250502ATB","r":""},{"id":235,"b":"급여","t":"마약류의약품","c":"652100660","n":"스틸녹스CR정6.25밀리그램(졸피뎀타르타르산염)_(6.25mg/1정)","m":"(주)한독","gc":"250503ATR","g":"250503ATR","r":""},{"id":236,"b":"급여","t":"마약류의약품","c":"652100650","n":"스틸녹스CR정12.5밀리그램(졸피뎀타르타르산염)_(12.5mg/1정)","m":"(주)한독","gc":"250504ATR","g":"250504ATR","r":""},{"id":237,"b":"급여","t":"마약류의약품","c":"642800500","n":"리브락스정_(1정)","m":"고려제약(주)","gc":"255800ATB","g":"255800ATB","r":""},{"id":238,"b":"급여","t":"마약류의약품","c":"664900120","n":"마이폴캡슐_(1캡슐)","m":"성원애드콕제약(주)","gc":"313400ACH","g":"313400ACH","r":""},{"id":239,"b":"급여","t":"마약류의약품","c":"657801830","n":"코노펜캡슐_(1캡슐)","m":"하나제약(주)","gc":"313400ACH","g":"313400ACH","r":""},{"id":240,"b":"급여","t":"마약류의약품","c":"678000110","n":"옥시콘틴서방정40밀리그램(옥시코돈염산염)_(40mg/1정)","m":"한국먼디파마유한회사","gc":"359001ATR","g":"359001ATR","r":""},{"id":241,"b":"급여","t":"마약류의약품","c":"657805210","n":"오코돈서방정40밀리그램(옥시코돈염산염)_(40mg/1정)","m":"하나제약(주)","gc":"359001ATR","g":"359001ATR","r":""},{"id":242,"b":"급여","t":"마약류의약품","c":"657805890","n":"오코돈정10밀리그램(옥시코돈염산염)_(10mg/1정)","m":"하나제약(주)","gc":"359002ATB","g":"359002ATB","r":""},{"id":243,"b":"급여","t":"마약류의약품","c":"649506120","n":"아이알코돈정10밀리그램(옥시코돈염산염)_(10mg/1정)","m":"유니메드제약(주)","gc":"359002ATB","g":"359002ATB","r":""},{"id":244,"b":"급여","t":"마약류의약품","c":"657805140","n":"오코돈서방정10밀리그램(옥시코돈염산염)_(10mg/1정)","m":"하나제약(주)","gc":"359002ATR","g":"359002ATR","r":""},{"id":245,"b":"급여","t":"마약류의약품","c":"678000090","n":"옥시콘틴서방정10밀리그램(옥시코돈염산염)_(10mg/1정)","m":"한국먼디파마유한회사","gc":"359002ATR","g":"359002ATR","r":""},{"id":246,"b":"급여","t":"마약류의약품","c":"649508050","n":"아이알코돈정20밀리그램(옥시코돈염산염)_(20mg/1정)","m":"유니메드제약(주)","gc":"359003ATB","g":"359003ATB","r":""},{"id":247,"b":"급여","t":"마약류의약품","c":"678000100","n":"옥시콘틴서방정20밀리그램(옥시코돈염산염)_(20mg/1정)","m":"한국먼디파마유한회사","gc":"359003ATR","g":"359003ATR","r":""},{"id":248,"b":"급여","t":"마약류의약품","c":"657805150","n":"오코돈서방정20밀리그램(옥시코돈염산염)_(20mg/1정)","m":"하나제약(주)","gc":"359003ATR","g":"359003ATR","r":""},{"id":249,"b":"급여","t":"마약류의약품","c":"649501370","n":"아이알코돈정5밀리그램(옥시코돈염산염)_(5mg/1정)","m":"유니메드제약(주)","gc":"359004ATB","g":"359004ATB","r":""},{"id":250,"b":"급여","t":"마약류의약품","c":"657801500","n":"오코돈정5밀리그램(옥시코돈염산염)_(5mg/1정)","m":"하나제약(주)","gc":"359004ATB","g":"359004ATB","r":""},{"id":251,"b":"급여","t":"마약류의약품","c":"678000160","n":"옥시콘틴서방정80mg(옥시코돈염산염)_(80mg/1정)","m":"한국먼디파마유한회사","gc":"359007ATR","g":"359007ATR","r":""},{"id":252,"b":"급여","t":"마약류의약품","c":"657806061","n":"오코돈주사10mg/mL(옥시코돈염산염)_(10mg/1mL)","m":"하나제약(주)","gc":"359030BIJ","g":"359030BIJ","r":""},{"id":253,"b":"급여","t":"마약류의약품","c":"678000171","n":"옥시넘주사10mg/ml(옥시코돈염산염)_(10mg/1mL)","m":"한국먼디파마유한회사","gc":"359030BIJ","g":"359030BIJ","r":""},{"id":254,"b":"급여","t":"마약류의약품","c":"657806031","n":"오코돈주사10mg/mL(옥시코돈염산염)_(20mg/2mL)","m":"하나제약(주)","gc":"359031BIJ","g":"359031BIJ","r":""},{"id":255,"b":"급여","t":"마약류의약품","c":"678000201","n":"옥시넘주사10mg/ml(옥시코돈염산염)_(20mg/2mL)","m":"한국먼디파마유한회사","gc":"359031BIJ","g":"359031BIJ","r":""},{"id":256,"b":"급여","t":"마약류의약품","c":"657800360","n":"딜리드정2밀리그램(히드로모르폰염산염)_(2mg/1정)","m":"하나제약(주)","gc":"441102ATB","g":"441102ATB","r":""},{"id":257,"b":"급여","t":"마약류의약품","c":"657800401","n":"딜리드주1밀리그람(히드로모르폰염산염)_(1mg/1mL)","m":"하나제약(주)","gc":"441130BIJ","g":"441130BIJ","r":""},{"id":258,"b":"급여","t":"마약류의약품","c":"657800411","n":"딜리드주2밀리그람(히드로모르폰염산염)_(2mg/1mL)","m":"하나제약(주)","gc":"441131BIJ","g":"441131BIJ","r":""},{"id":259,"b":"급여","t":"마약류의약품","c":"650901991","n":"카비레미펜타닐주 1mg(레미펜타닐염산염)_(1.1mg/1병)","m":"프레지니우스카비코리아(주)","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":260,"b":"급여","t":"마약류의약품","c":"657805381","n":"레미바주1밀리그램(레미펜타닐염산염)_(1.1mg/1병)","m":"하나제약(주)","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":261,"b":"급여","t":"마약류의약품","c":"645305031","n":"울티안주1밀리그램(레미펜타닐염산염)_(1.1mg/1병)","m":"한림제약(주)","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":262,"b":"급여","t":"마약류의약품","c":"653102861","n":"티바레주1밀리그램(레미펜타닐염산염)_(1.1mg/1병)","m":"(주)비씨월드제약","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":263,"b":"급여","t":"마약류의약품","c":"655403961","n":"울티펜주1밀리그램(레미펜타닐염산염)_(1.097mg/1병)","m":"일성아이에스(주)","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":264,"b":"급여","t":"마약류의약품","c":"653301071","n":"울티바주1밀리그램(레미펜타닐염산염)_(1.1mg/1병)","m":"타나베파마코리아주식회사","gc":"457601BIJ","g":"457601BIJ","r":""},{"id":265,"b":"급여","t":"마약류의약품","c":"650902011","n":"카비레미펜타닐주 2mg(레미펜타닐염산염)_(2.2mg/1병)","m":"프레지니우스카비코리아(주)","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":266,"b":"급여","t":"마약류의약품","c":"657805391","n":"레미바주2밀리그램(레미펜타닐염산염)_(2.21mg/1병)","m":"하나제약(주)","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":267,"b":"급여","t":"마약류의약품","c":"645305041","n":"울티안주2밀리그램(레미펜타닐염산염)_(2.21mg/1병)","m":"한림제약(주)","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":268,"b":"급여","t":"마약류의약품","c":"653102871","n":"티바레주2밀리그램(레미펜타닐염산염)_(2.2mg/1병)","m":"(주)비씨월드제약","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":269,"b":"급여","t":"마약류의약품","c":"655403951","n":"울티펜주2밀리그램(레미펜타닐염산염)_(2.194mg/1병)","m":"일성아이에스(주)","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":270,"b":"급여","t":"마약류의약품","c":"653301091","n":"울티바주2밀리그램(레미펜타닐염산염)_(2.21mg/1병)","m":"타나베파마코리아주식회사","gc":"457602BIJ","g":"457602BIJ","r":""},{"id":271,"b":"급여","t":"마약류의약품","c":"649807061","n":"도미덴주5밀리그램(레미펜타닐염산염)_(5.5mg/1병)","m":"명문제약(주)","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":272,"b":"급여","t":"마약류의약품","c":"650902001","n":"카비레미펜타닐주 5mg(레미펜타닐염산염)_(5.5mg/1병)","m":"프레지니우스카비코리아(주)","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":273,"b":"급여","t":"마약류의약품","c":"657805401","n":"레미바주5밀리그램(레미펜타닐염산염)_(5.53mg/1병)","m":"하나제약(주)","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":274,"b":"급여","t":"마약류의약품","c":"645305051","n":"울티안주5밀리그램(레미펜타닐염산염)_(5.53mg/1병)","m":"한림제약(주)","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":275,"b":"급여","t":"마약류의약품","c":"653102881","n":"티바레주5밀리그램(레미펜타닐염산염)_(5.53mg/1병)","m":"(주)비씨월드제약","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":276,"b":"급여","t":"마약류의약품","c":"655403971","n":"울티펜주5밀리그램(레미펜타닐염산염)_(5.485mg/1병)","m":"일성아이에스(주)","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":277,"b":"급여","t":"마약류의약품","c":"653301081","n":"울티바주5밀리그램(레미펜타닐염산염)_(5.53mg/1병)","m":"타나베파마코리아주식회사","gc":"457603BIJ","g":"457603BIJ","r":""},{"id":278,"b":"급여","t":"마약류의약품","c":"644912101","n":"펜토탈소디움주사0.25그램(치오펜탈나트륨)_(0.265g/1병)","m":"제이더블유중외제약(주)","gc":"482201BIJ","g":"482201BIJ","r":""},{"id":279,"b":"급여","t":"마약류의약품","c":"644912121","n":"펜토탈소디움0.5그램주(치오펜탈나트륨)_(0.53g/1병)","m":"제이더블유중외제약(주)","gc":"482202BIJ","g":"482202BIJ","r":""},{"id":280,"b":"급여","t":"마약류의약품","c":"678000220","n":"타진서방정 5/2.5mg_(1정)","m":"한국먼디파마유한회사","gc":"517100ATR","g":"517100ATR","r":""},{"id":281,"b":"급여","t":"마약류의약품","c":"678000210","n":"타진서방정 40/20mg_(1정)","m":"한국먼디파마유한회사","gc":"517200ATR","g":"517200ATR","r":""},{"id":282,"b":"급여","t":"마약류의약품","c":"653102610","n":"하이코돈정5.0밀리그램_(1정)","m":"(주)비씨월드제약","gc":"518200ATB","g":"518200ATB","r":""},{"id":283,"b":"급여","t":"마약류의약품","c":"653102620","n":"하이코돈정7.5밀리그램_(1정)","m":"(주)비씨월드제약","gc":"518300ATB","g":"518300ATB","r":""},{"id":284,"b":"급여","t":"마약류의약품","c":"678000180","n":"타진서방정 10/5mg_(1정)","m":"한국먼디파마유한회사","gc":"564000ATR","g":"564000ATR","r":""},{"id":285,"b":"급여","t":"마약류의약품","c":"678000190","n":"타진서방정 20/10mg_(1정)","m":"한국먼디파마유한회사","gc":"564100ATR","g":"564100ATR","r":""},{"id":286,"b":"급여","t":"마약류의약품","c":"653103870","n":"뉴신타아이알정50밀리그램(타펜타돌염산염)_(58.24mg/1정)","m":"(주)비씨월드제약","gc":"628401ATB","g":"628401ATB","r":""},{"id":287,"b":"급여","t":"마약류의약품","c":"653103840","n":"뉴신타서방정50밀리그램(타펜타돌염산염)_(58.24mg/1정)","m":"(주)비씨월드제약","gc":"628401ATR","g":"628401ATR","r":""},{"id":288,"b":"급여","t":"마약류의약품","c":"653103850","n":"뉴신타서방정100밀리그램(타펜타돌염산염)_(0.11648g/1정)","m":"(주)비씨월드제약","gc":"628402ATR","g":"628402ATR","r":""},{"id":289,"b":"급여","t":"마약류의약품","c":"653103860","n":"뉴신타서방정200밀리그램(타펜타돌염산염)_(0.23296g/1정)","m":"(주)비씨월드제약","gc":"628404ATR","g":"628404ATR","r":""},{"id":290,"b":"급여","t":"마약류의약품","c":"641605801","n":"인스타닐나잘스프레이50마이크로그램(펜타닐시트르산염)_(0.5mg/10회)","m":"(주)대웅제약","gc":"630901CSI","g":"630901CSI","r":""},{"id":291,"b":"급여","t":"마약류의약품","c":"641605781","n":"인스타닐나잘스프레이100마이크로그램(펜타닐시트르산염)_(1mg/10회)","m":"(주)대웅제약","gc":"630904CSI","g":"630904CSI","r":""},{"id":292,"b":"급여","t":"마약류의약품","c":"641605791","n":"인스타닐나잘스프레이200마이크로그램(펜타닐시트르산염)_(2mg/10회)","m":"(주)대웅제약","gc":"630907CSI","g":"630907CSI","r":""},{"id":293,"b":"급여","t":"마약류의약품","c":"674900551","n":"팩펜트나잘스프레이100마이크로그램(펜타닐시트르산염)_(0.8mg/8회)","m":"한국메나리니(주)","gc":"630910CSI","g":"630910CSI","r":""},{"id":294,"b":"급여","t":"마약류의약품","c":"674900561","n":"팩펜트나잘스프레이400마이크로그램(펜타닐시트르산염)_(3.2mg/8회)","m":"한국메나리니(주)","gc":"630911CSI","g":"630911CSI","r":""},{"id":295,"b":"급여","t":"마약류의약품","c":"678000480","n":"타진서방정80/40mg_(1정)","m":"한국먼디파마 유한회사","gc":"667600ATR","g":"667600ATR","r":""},{"id":296,"b":"급여","t":"마약류의약품","c":"670608170","n":"조피스타정1밀리그램(에스조피클론)_(1mg/1정)","m":"(주)휴온스","gc":"680401ATB","g":"680401ATB","r":""},{"id":297,"b":"급여","t":"마약류의약품","c":"651904900","n":"조스정1밀리그램(에스조피클론)_(1mg/1정)","m":"명인제약(주)","gc":"680401ATB","g":"680401ATB","r":""},{"id":298,"b":"급여","t":"마약류의약품","c":"651904910","n":"조스정2밀리그램(에스조피클론)_(2mg/1정)","m":"명인제약(주)","gc":"680402ATB","g":"680402ATB","r":""},{"id":299,"b":"급여","t":"마약류의약품","c":"670608180","n":"조피스타정2밀리그램(에스조피클론)_(2mg/1정)","m":"(주)휴온스","gc":"680402ATB","g":"680402ATB","r":""},{"id":300,"b":"급여","t":"마약류의약품","c":"670608190","n":"조피스타정3밀리그램(에스조피클론)_(3mg/1정)","m":"(주)휴온스","gc":"680403ATB","g":"680403ATB","r":""},{"id":301,"b":"급여","t":"마약류의약품","c":"651904920","n":"조스정3밀리그램(에스조피클론)_(3mg/1정)","m":"명인제약(주)","gc":"680403ATB","g":"680403ATB","r":""},{"id":302,"b":"급여","t":"마약류의약품","c":"646902341","n":"스프라바토나잘스프레이(에스케타민염산염)_(32.3mg/0.2mL)","m":"(주)한국얀센","gc":"689701CSI","g":"689701CSI","r":""},{"id":303,"b":"급여","t":"마약류의약품","c":"642204620","n":"잘레딥캡슐5밀리그램(잘레플론)_(5mg/1캡슐)","m":"부광약품(주)","gc":"717401ACH","g":"717401ACH","r":""},{"id":304,"b":"급여","t":"마약류의약품","c":"642204630","n":"잘레딥캡슐10밀리그램(잘레플론)_(10mg/1캡슐)","m":"부광약품(주)","gc":"717402ACH","g":"717402ACH","r":""},{"id":305,"b":"급여","t":"마약류의약품","c":"654101101","n":"핀테플라액(펜플루라민염산염)_(0.3g/120mL)","m":"한국유씨비제약(주)","gc":"754802ALQ","g":"754802ALQ","r":""},{"id":306,"b":"급여","t":"오남용우려의약품","c":"652100200","n":"라식스정(푸로세미드)_(40mg/1정)","m":"(주)한독","gc":"163801ATB","g":"163801ATB","r":""},{"id":307,"b":"급여","t":"오남용우려의약품","c":"641702750","n":"후릭스정(푸로세미드)_(40mg/1정)","m":"일양약품(주)","gc":"163801ATB","g":"163801ATB","r":""},{"id":308,"b":"급여","t":"오남용우려의약품","c":"645104451","n":"유리라세미주(푸로세미드)_(20mg/2mL)","m":"대한약품공업(주)","gc":"163830BIJ","g":"163830BIJ","r":""},{"id":309,"b":"급여","t":"오남용우려의약품","c":"652100211","n":"라식스주사(푸로세미드)_(20mg/2mL)","m":"(주)한독","gc":"163830BIJ","g":"163830BIJ","r":""},{"id":310,"b":"급여","t":"오남용우려의약품","c":"693900180","n":"셀트리온옥시메톨론정_(50mg/1정)","m":"(주)셀트리온제약","gc":"207201ATB","g":"207201ATB","r":""},{"id":311,"b":"비급여","t":"마약류의약품","c":"646002030","n":"자세틴정0.25밀리그람(알프라졸람)(수출명:ANEX0.25mg(Alprazolam))_(0.25mg/1정)","m":"(주)메디카코리아","gc":"105502ATB","g":"105502ATB","r":""},{"id":312,"b":"비급여","t":"마약류의약품","c":"657202590","n":"알프람정0.25밀리그램(알프라졸람)(Alpram Tablet 0.25mg)_(0.25mg/1정)","m":"환인제약(주)","gc":"105502ATB","g":"105502ATB","r":""},{"id":313,"b":"비급여","t":"마약류의약품","c":"657202600","n":"알프람정0.4밀리그램(알프라졸람)(Alpram Tablet 0.4mg)_(0.4mg/1정)","m":"환인제약(주)","gc":"105504ATB","g":"105504ATB","r":""},{"id":314,"b":"비급여","t":"마약류의약품","c":"657202610","n":"알프람정0.5밀리그램(알프라졸람)(Alpram Tablet 0.5mg)_(0.5mg/1정)","m":"환인제약(주)","gc":"105505ATB","g":"105505ATB","r":""},{"id":315,"b":"비급여","t":"마약류의약품","c":"651900310","n":"로지팜정3밀리그람(브로마제팜), 브라제팜정3밀리그람(브로마제팜), 렉소만정3밀리그람(브로마제팜)_(3mg/1정)","m":"명인제약(주)","gc":"118501ATB","g":"118501ATB","r":""},{"id":316,"b":"비급여","t":"마약류의약품","c":"652100520","n":"센틸정10밀리그람(클로바잠)_(10mg/1정)","m":"(주)한독","gc":"135701ATB","g":"135701ATB","r":""},{"id":317,"b":"비급여","t":"마약류의약품","c":"652101540","n":"푸리지움10밀리그람(클로바잠)영문:Frisium10mg_(10mg/1정)","m":"(주)한독","gc":"135701ATB","g":"135701ATB","r":""},{"id":318,"b":"비급여","t":"마약류의약품","c":"652101530","n":"푸리지움5밀리그람(클로바잠)_(5mg/1정)","m":"(주)한독","gc":"135702ATB","g":"135702ATB","r":""},{"id":319,"b":"비급여","t":"마약류의약품","c":"671805191","n":"대원펜타닐시트르산염주사액_(78.5μg/1mL)","m":"대원제약(주)","gc":"158330BIJ","g":"158330BIJ","r":""},{"id":320,"b":"비급여","t":"마약류의약품","c":"645103511","n":"대한펜타닐주사액_(50μg/1mL)","m":"대한약품공업(주)","gc":"158330BIJ","g":"158330BIJ","r":""},{"id":321,"b":"비급여","t":"마약류의약품","c":"645103221","n":"대한펜타닐주사액_(1.5mg/30mL)","m":"대한약품공업(주)","gc":"158334BIJ","g":"158334BIJ","r":""},{"id":322,"b":"비급여","t":"마약류의약품","c":"649802151","n":"스토몰주사1밀리그람/밀리리터(모르핀황산염수화물)_(1mg/1mL)","m":"명문제약(주)","gc":"197330BIJ","g":"197330BIJ","r":""},{"id":323,"b":"비급여","t":"마약류의약품","c":"657804881","n":"황몰핀주사15mg/mL(모르핀황산염수화물)_(45mg/3mL)","m":"하나제약(주)","gc":"197337BIJ","g":"197337BIJ","r":""},{"id":324,"b":"비급여","t":"마약류의약품","c":"650500851","n":"제일펜타조신주사액_(30mg/1mL)","m":"(주)제일제약","gc":"210530BIJ","g":"210530BIJ","r":""},{"id":325,"b":"비급여","t":"마약류의약품","c":"650501331","n":"제일페노바르비탈주사액(페노바르비탈나트륨)(앰플)_(0.1g/1mL)","m":"(주)제일제약","gc":"211830BIJ","g":"211830BIJ","r":""},{"id":326,"b":"비급여","t":"마약류의약품","c":"653403581","n":"포폴주사(프로포폴)(바이알)_(80mg/8mL)","m":"동국제약(주)","gc":"219831BIJ","g":"219831BIJ","r":""},{"id":327,"b":"비급여","t":"마약류의약품","c":"650902091","n":"프레조폴엠시티1%주(프로포폴)(앰플)_(0.1g/10mL)","m":"프레지니우스카비코리아(주)","gc":"219832BIJ","g":"219832BIJ","r":""},{"id":328,"b":"비급여","t":"마약류의약품","c":"653403551","n":"포폴주사(프로포폴)(바이알)_(0.12g/12mL)","m":"동국제약(주)","gc":"219833BIJ","g":"219833BIJ","r":""},{"id":329,"b":"비급여","t":"마약류의약품","c":"653402361","n":"포폴주사(프로포폴)(앰플)_(0.15g/15mL)","m":"동국제약(주)","gc":"219834BIJ","g":"219834BIJ","r":""},{"id":330,"b":"비급여","t":"마약류의약품","c":"653402291","n":"포폴주사(프로포폴)(바이알)_(0.2g/20mL)","m":"동국제약(주)","gc":"219835BIJ","g":"219835BIJ","r":""},{"id":331,"b":"비급여","t":"마약류의약품","c":"650902121","n":"프레조폴엠시티프리필드주1%(프로포폴)_(0.5g/50mL)","m":"프레지니우스카비코리아(주)","gc":"219836BIJ","g":"219836BIJ","r":""},{"id":332,"b":"비급여","t":"마약류의약품","c":"653402341","n":"포폴주사(프로포폴)(바이알)_(1g/100mL)","m":"동국제약(주)","gc":"219837BIJ","g":"219837BIJ","r":""},{"id":333,"b":"비급여","t":"마약류의약품","c":"650902131","n":"프레조폴엠시티프리필드주2%(프로포폴)_(1g/50mL)","m":"프레지니우스카비코리아(주)","gc":"219838BIJ","g":"219838BIJ","r":""},{"id":334,"b":"비급여","t":"마약류의약품","c":"657805751","n":"아네폴주사(프로포폴)_(0.18g/18mL)","m":"하나제약(주)","gc":"219839BIJ","g":"219839BIJ","r":""},{"id":335,"b":"비급여","t":"마약류의약품","c":"643100130","n":"디피온정(디에틸프로피온염산염)_(25mg/1정)","m":"(주)바이넥스","gc":"551601ATB","g":"551601ATB","r":""},{"id":336,"b":"비급여","t":"마약류의약품","c":"649800420","n":"레노씬정(디에틸프로피온염산염)_(25mg/1정)","m":"명문제약(주)","gc":"551601ATB","g":"551601ATB","r":""},{"id":337,"b":"비급여","t":"마약류의약품","c":"670601800","n":"웰피온정(디에틸프로피온염산염)_(25mg/1정)","m":"(주)휴온스","gc":"551601ATB","g":"551601ATB","r":""},{"id":338,"b":"비급여","t":"마약류의약품","c":"644801400","n":"에닝정(디에틸프로피온염산염)_(25mg/1정)","m":"태극제약(주)","gc":"551601ATB","g":"551601ATB","r":""},{"id":339,"b":"비급여","t":"마약류의약품","c":"644600740","n":"암페몬정(디에틸프로피온염산염)_(25mg/1정)","m":"조아제약(주)","gc":"551601ATB","g":"551601ATB","r":""},{"id":340,"b":"비급여","t":"마약류의약품","c":"622802310","n":"엠피온정(디에틸프로피온염산염)_(25mg/1정)","m":"(주)마더스제약","gc":"551601ATB","g":"551601ATB","r":""},{"id":341,"b":"비급여","t":"마약류의약품","c":"653006570","n":"엘피온정25밀리그램(디에틸프로피온염산염)_(25mg/1정)","m":"(주)한국파마","gc":"551601ATB","g":"551601ATB","r":""},{"id":342,"b":"비급여","t":"마약류의약품","c":"052401900","n":"디에칠정(디에틸프로피온염산염)_(25mg/1정)","m":"(주)인트로바이오파마","gc":"551601ATB","g":"551601ATB","r":""},{"id":343,"b":"비급여","t":"마약류의약품","c":"698003160","n":"레피온정(디에틸프로피온염산염)_(25mg/1정)","m":"(주)제뉴파마","gc":"551601ATB","g":"551601ATB","r":""},{"id":344,"b":"비급여","t":"마약류의약품","c":"652604860","n":"푸링정(펜디메트라진타르타르산염)_(35mg/1정)","m":"알보젠코리아(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":345,"b":"비급여","t":"마약류의약품","c":"644600840","n":"엔슬림정(펜디메트라진타르타르산염)_(35mg/1정)","m":"조아제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":346,"b":"비급여","t":"마약류의약품","c":"643101900","n":"펜디씬정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)바이넥스","gc":"552601ATB","g":"552601ATB","r":""},{"id":347,"b":"비급여","t":"마약류의약품","c":"671803300","n":"펜디라진정(펜디메트라진타르타르산염)_(35mg/1정)","m":"대원제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":348,"b":"비급여","t":"마약류의약품","c":"653001360","n":"아드펜정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)한국파마","gc":"552601ATB","g":"552601ATB","r":""},{"id":349,"b":"비급여","t":"마약류의약품","c":"649803390","n":"펜타씬정(펜디메트라진타르타르산염)_(35mg/1정)","m":"명문제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":350,"b":"비급여","t":"마약류의약품","c":"670602380","n":"펜디정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)휴온스","gc":"552601ATB","g":"552601ATB","r":""},{"id":351,"b":"비급여","t":"마약류의약품","c":"649400210","n":"다이트린정(펜디메트라진타르타르산염)_(35mg/1정)","m":"영일제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":352,"b":"비급여","t":"마약류의약품","c":"669904170","n":"펜틴정(펜디메트라진타르타르산염)_(35mg/1정)","m":"대한뉴팜(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":353,"b":"비급여","t":"마약류의약품","c":"644802850","n":"페닝정(펜디메트라진타르타르산염)_(35mg/1정)","m":"태극제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":354,"b":"비급여","t":"마약류의약품","c":"669803310","n":"펜디민정(펜디메트라진타르타르산염)_(35mg/1정)","m":"구주제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":355,"b":"비급여","t":"마약류의약품","c":"644101260","n":"펜디예뜨정(펜디메트라진타르타르산염)_(35mg/1정)","m":"제이더블유중외신약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":356,"b":"비급여","t":"마약류의약품","c":"663603200","n":"펜디멘정(펜디메트라진타르타르산염)_(35mg/1정)","m":"한국프라임제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":357,"b":"비급여","t":"마약류의약품","c":"652903160","n":"펜디진정35mg(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)서울제약","gc":"552601ATB","g":"552601ATB","r":""},{"id":358,"b":"비급여","t":"마약류의약품","c":"645203630","n":"펜디펜정(펜디메트라진타르타르산염)_(35mg/1정)","m":"에이프로젠제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":359,"b":"비급여","t":"마약류의약품","c":"658200200","n":"디에트정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)비보존제약","gc":"552601ATB","g":"552601ATB","r":""},{"id":360,"b":"비급여","t":"마약류의약품","c":"671701750","n":"펜트라정(펜디메트라진타르타르산염)_(35mg/1정)","m":"주식회사제뉴원사이언스","gc":"552601ATB","g":"552601ATB","r":""},{"id":361,"b":"비급여","t":"마약류의약품","c":"657802840","n":"펜슬림정(펜디메트라진타르타르산염)_(35mg/1정)","m":"하나제약(주)","gc":"552601ATB","g":"552601ATB","r":""},{"id":362,"b":"비급여","t":"마약류의약품","c":"670102080","n":"페티노정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)팜젠사이언스","gc":"552601ATB","g":"552601ATB","r":""},{"id":363,"b":"비급여","t":"마약류의약품","c":"698001390","n":"펜홀드정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)제뉴파마","gc":"552601ATB","g":"552601ATB","r":""},{"id":364,"b":"비급여","t":"마약류의약품","c":"646202160","n":"펜디라정(펜디메트라진타르타르산염)_(35mg/1정)","m":"(주)셀릭스","gc":"552601ATB","g":"552601ATB","r":""},{"id":365,"b":"비급여","t":"마약류의약품","c":"653405720","n":"라이트진정(펜디메트라진타르타르산염)_(35mg/1정)","m":"동국제약㈜","gc":"552601ATB","g":"552601ATB","r":""},{"id":366,"b":"비급여","t":"마약류의약품","c":"670607630","n":"펜디세미정(펜디메트라진타르타르산염)_(17.5mg/1정)","m":"(주)휴온스","gc":"552602ATB","g":"552602ATB","r":""},{"id":367,"b":"비급여","t":"마약류의약품","c":"652606270","n":"푸링세미정(펜디메트라진타르타르산염)_(17.5mg/1정)","m":"알보젠코리아(주)","gc":"552602ATB","g":"552602ATB","r":""},{"id":368,"b":"비급여","t":"마약류의약품","c":"641802050","n":"아디펙스정(펜터민염산염)_(37.5mg/1정)","m":"광동제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":369,"b":"비급여","t":"마약류의약품","c":"643101910","n":"펜트민정(펜터민염산염)_(37.5mg/1정)","m":"(주)바이넥스","gc":"552701ATB","g":"552701ATB","r":""},{"id":370,"b":"비급여","t":"마약류의약품","c":"670603980","n":"휴터민정(펜터민염산염)_(37.5mg/1정)","m":"(주)휴온스","gc":"552701ATB","g":"552701ATB","r":""},{"id":371,"b":"비급여","t":"마약류의약품","c":"649402670","n":"펜민정(펜터민염산염)_(37.5mg/1정)","m":"영일제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":372,"b":"비급여","t":"마약류의약품","c":"669904160","n":"페스틴정(펜터민염산염)_(37.5mg/1정)","m":"대한뉴팜(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":373,"b":"비급여","t":"마약류의약품","c":"642902420","n":"펜타인정(펜터민염산염)_(37.5mg/1정)","m":"일동제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":374,"b":"비급여","t":"마약류의약품","c":"649800430","n":"레디펜정(펜터민염산염)_(37.5mg/1정)","m":"명문제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":375,"b":"비급여","t":"마약류의약품","c":"646001540","n":"슬레민정(펜터민염산염)_(37.5mg/1정)","m":"(주)메디카코리아","gc":"552701ATB","g":"552701ATB","r":""},{"id":376,"b":"비급여","t":"마약류의약품","c":"649500530","n":"로우칼정(펜터민염산염)_(37.5mg/1정)","m":"유니메드제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":377,"b":"비급여","t":"마약류의약품","c":"628800800","n":"펜타지아정(펜터민염산염)_(37.5mg/1정)","m":"(주)휴비스트제약","gc":"552701ATB","g":"552701ATB","r":""},{"id":378,"b":"비급여","t":"마약류의약품","c":"644802840","n":"페니민정(펜터민염산염)_(37.5mg/1정)","m":"태극제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":379,"b":"비급여","t":"마약류의약품","c":"652901440","n":"웰트민정(펜터민염산염)_(37.5mg/1정)","m":"(주)서울제약","gc":"552701ATB","g":"552701ATB","r":""},{"id":380,"b":"비급여","t":"마약류의약품","c":"622802050","n":"아트민정(펜터민염산염)_(37.5mg/1정)","m":"(주)마더스제약","gc":"552701ATB","g":"552701ATB","r":""},{"id":381,"b":"비급여","t":"마약류의약품","c":"644600690","n":"씬스펜정(펜터민염산염)_(37.5mg/1정)","m":"조아제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":382,"b":"비급여","t":"마약류의약품","c":"644100640","n":"펜터미정(펜터민염산염)_(37.5mg/1정)","m":"제이더블유신약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":383,"b":"비급여","t":"마약류의약품","c":"663603190","n":"펜더정(펜터민염산염)_(37.5mg/1정)","m":"한국프라임제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":384,"b":"비급여","t":"마약류의약품","c":"645603900","n":"대화노브제정(펜터민염산염)_(37.5mg/1정)","m":"대화제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":385,"b":"비급여","t":"마약류의약품","c":"658200310","n":"레티스정(펜터민염산염)_(37.5mg/1정)","m":"(주)비보존제약","gc":"552701ATB","g":"552701ATB","r":""},{"id":386,"b":"비급여","t":"마약류의약품","c":"645202640","n":"틴틴정(펜터민염산염)_(37.5mg/1정)","m":"에이프로젠제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":387,"b":"비급여","t":"마약류의약품","c":"671701310","n":"케이터민정(펜터민염산염)_(37.5mg/1정)","m":"주식회사제뉴원사이언스","gc":"552701ATB","g":"552701ATB","r":""},{"id":388,"b":"비급여","t":"마약류의약품","c":"670100310","n":"로페트정(펜터민염산염)_(37.5mg/1정)","m":"(주)팜젠사이언스","gc":"552701ATB","g":"552701ATB","r":""},{"id":389,"b":"비급여","t":"마약류의약품","c":"641601120","n":"디에타민정(펜터민염산염)_(37.5mg/1정)","m":"(주)대웅제약","gc":"552701ATB","g":"552701ATB","r":""},{"id":390,"b":"비급여","t":"마약류의약품","c":"669801040","n":"메타맥스정(펜터민염산염)_(37.5mg/1정)","m":"구주제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":391,"b":"비급여","t":"마약류의약품","c":"671803320","n":"펜키니정(펜터민염산염)_(37.5mg/1정)","m":"대원제약(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":392,"b":"비급여","t":"마약류의약품","c":"698001380","n":"비터펜정(펜터민염산염)_(37.5mg/1정)","m":"(주)제뉴파마","gc":"552701ATB","g":"552701ATB","r":""},{"id":393,"b":"비급여","t":"마약류의약품","c":"652604870","n":"푸리민정37.5밀리그램(펜터민염산염)_(37.5mg/1정)","m":"알보젠코리아(주)","gc":"552701ATB","g":"552701ATB","r":""},{"id":394,"b":"비급여","t":"마약류의약품","c":"642204430","n":"판베시서방캡슐 30밀리그램(펜터민염산염)_(30mg/1캡슐)","m":"부광약품(주)","gc":"552702ACR","g":"552702ACR","r":""},{"id":395,"b":"비급여","t":"마약류의약품","c":"641805180","n":"아디펙스정18.75mg(펜터민염산염)_(18.75mg/1정)","m":"광동제약(주)","gc":"552704ATB","g":"552704ATB","r":""},{"id":396,"b":"비급여","t":"마약류의약품","c":"669905860","n":"피티엠정(펜터민염산염)_(18.75mg/1정)","m":"대한뉴팜(주)","gc":"552704ATB","g":"552704ATB","r":""},{"id":397,"b":"비급여","t":"마약류의약품","c":"670606670","n":"휴터민세미정(펜터민염산염)_(18.75mg/1정)","m":"(주)휴온스","gc":"552704ATB","g":"552704ATB","r":""},{"id":398,"b":"비급여","t":"마약류의약품","c":"652604900","n":"푸리민정18.75밀리그램(펜터민염산염)_(18.75mg/1정)","m":"알보젠코리아(주)","gc":"552704ATB","g":"552704ATB","r":""},{"id":399,"b":"비급여","t":"마약류의약품","c":"653405730","n":"비엠진정(펜터민염산염)_(37.5mg/1정)","m":"동국제약㈜","gc":"552705ATB","g":"552705ATB","r":""},{"id":400,"b":"비급여","t":"마약류의약품","c":"641501121","n":"코푸앤콜드릴리프어덜트디엠시럽_(120mL)","m":"맥널티제약(주)","gc":"655400ASY","g":"655400ASY","r":""},{"id":401,"b":"비급여","t":"마약류의약품","c":"652606610","n":"큐시미아캡슐7.5mg/46mg_(1캡슐)","m":"알보젠코리아(주)","gc":"682200ACH","g":"682200ACH","r":""},{"id":402,"b":"비급여","t":"마약류의약품","c":"652606600","n":"큐시미아캡슐3.75mg/23mg_(1캡슐)","m":"알보젠코리아(주)","gc":"682300ACH","g":"682300ACH","r":""},{"id":403,"b":"비급여","t":"마약류의약품","c":"652606580","n":"큐시미아캡슐15mg/92mg_(1캡슐)","m":"알보젠코리아(주)","gc":"682400ACH","g":"682400ACH","r":""},{"id":404,"b":"비급여","t":"마약류의약품","c":"652606590","n":"큐시미아캡슐11.25mg/69mg_(1캡슐)","m":"알보젠코리아(주)","gc":"682500ACH","g":"682500ACH","r":""},{"id":405,"b":"비급여","t":"마약류의약품","c":"657807451","n":"바이파보주50밀리그램(레미마졸람베실산염)_(69.37mg/1병)","m":"하나제약(주)","gc":"694101BIJ","g":"694101BIJ","r":""},{"id":406,"b":"비급여","t":"마약류의약품","c":"657807641","n":"바이파보주20밀리그램(레미마졸람베실산염)_(28.22mg/1병)","m":"하나제약(주)","gc":"694102BIJ","g":"694102BIJ","r":""},{"id":407,"b":"비급여","t":"마약류의약품","c":"659902231","n":"올린빅주(올리세리딘푸마르산염)_(30mg/30mL)","m":"(주)한국팜비오","gc":"758001BIJ","g":"758001BIJ","r":""},{"id":408,"b":"비급여","t":"마약류의약품","c":"659902331","n":"올린빅주(올리세리딘푸마르산염)_(1.5mg/1.5mL)","m":"(주)한국팜비오","gc":"758002BIJ","g":"758002BIJ","r":""},{"id":409,"b":"비급여","t":"마약류의약품","c":"621100300","n":"데이비고필름코팅정5밀리그램(렘보렉산트)_(10mg/1정)","m":"한국에자이(주)","gc":"758801ATB","g":"758801ATB","r":""},{"id":410,"b":"비급여","t":"마약류의약품","c":"621100310","n":"데이비고필름코팅정10밀리그램(렘보렉산트)_(10mg/1정)","m":"한국에자이(주)","gc":"758802ATB","g":"758802ATB","r":""},{"id":411,"b":"비급여","t":"오남용우려의약품","c":"648901011","n":"카버젝트주사10마이크로그람(알프로스타딜)_(0.01mg/1병)","m":"한국화이자제약(주)","gc":"105601BIJ","g":"105601BIJ","r":""},{"id":412,"b":"비급여","t":"오남용우려의약품","c":"648901021","n":"카버젝트주사20마이크로그람(알프로스타딜)_(0.02mg/1병)","m":"한국화이자제약(주)","gc":"105604BIJ","g":"105604BIJ","r":""},{"id":413,"b":"비급여","t":"오남용우려의약품","c":"650302970","n":"클로잭정(클로미프라민염산염)_(15mg/1정)","m":"진양제약(주)","gc":"136304ATB","g":"136304ATB","r":""},{"id":414,"b":"비급여","t":"오남용우려의약품","c":"670606490","n":"네노마정15밀리그램(클로미프라민염산염)_(15mg/1정)","m":"(주)휴온스","gc":"136304ATB","g":"136304ATB","r":""},{"id":415,"b":"비급여","t":"오남용우려의약품","c":"669501370","n":"컨덴시아정15밀리그램(클로미프라민염산염)_(15mg/1정)","m":"(주)씨티씨바이오","gc":"136304ATB","g":"136304ATB","r":""},{"id":416,"b":"비급여","t":"오남용우려의약품","c":"673400023","n":"큐엘파마테스토스테론에난테이트주250mg/mL_(0.25g/1mL)","m":"주식회사큐엘파마","gc":"236230BIJ","g":"236230BIJ","r":""},{"id":417,"b":"비급여","t":"오남용우려의약품","c":"659600291","n":"예나스테론주(테스토스테론에난테이트)_(0.25g/1mL)","m":"제이텍바이오젠","gc":"236230BIJ","g":"236230BIJ","r":""},{"id":418,"b":"비급여","t":"오남용우려의약품","c":"643310071","n":"센비도주(테스토스테론운데카노에이트)_(1g/4mL)","m":"(주)종근당","gc":"236330BIJ","g":"236330BIJ","r":""},{"id":419,"b":"비급여","t":"오남용우려의약품","c":"644705101","n":"네비도주사바이알(테스토스테론운데카노에이트)_(1g/4mL)","m":"에스케이케미칼(주)","gc":"236330BIJ","g":"236330BIJ","r":""},{"id":420,"b":"비급여","t":"오남용우려의약품","c":"659902361","n":"팜비도주(테스토스테론운데카노에이트)_(1g/4mL)","m":"(주)한국팜비오","gc":"236330BIJ","g":"236330BIJ","r":""},{"id":421,"b":"비급여","t":"오남용우려의약품","c":"643308840","n":"야일라정10밀리그램(바데나필염산염)_(11.852mg/1정)","m":"(주)종근당","gc":"550202ATB","g":"550202ATB","r":""},{"id":422,"b":"비급여","t":"오남용우려의약품","c":"643308850","n":"야일라정20밀리그램(바데나필염산염)_(23.705mg/1정)","m":"(주)종근당","gc":"550204ATB","g":"550204ATB","r":""},{"id":423,"b":"비급여","t":"오남용우려의약품","c":"671704920","n":"타폭센정30밀리그램(다폭세틴염산염)_(33.6mg/1정)","m":"주식회사제뉴원사이언스","gc":"550501ATB","g":"550501ATB","r":""},{"id":424,"b":"비급여","t":"오남용우려의약품","c":"674900460","n":"프릴리지정30밀리그램(다폭세틴염산염)_(33.6mg/1정)","m":"한국메나리니(주)","gc":"550501ATB","g":"550501ATB","r":""},{"id":425,"b":"비급여","t":"오남용우려의약품","c":"656005680","n":"프레야지정30밀리그램(다폭세틴염산염)_(33.6mg/1정)","m":"알리코제약(주)","gc":"550501ATB","g":"550501ATB","r":""},{"id":426,"b":"비급여","t":"오남용우려의약품","c":"671704930","n":"타폭센정60밀리그램(다폭세틴염산염)_(67.2mg/1정)","m":"주식회사제뉴원사이언스","gc":"550502ATB","g":"550502ATB","r":""},{"id":427,"b":"비급여","t":"오남용우려의약품","c":"674900470","n":"프릴리지정60밀리그램(다폭세틴염산염)_(67.2mg/1정)","m":"한국메나리니(주)","gc":"550502ATB","g":"550502ATB","r":""},{"id":428,"b":"비급여","t":"오남용우려의약품","c":"656005690","n":"프레야지정60밀리그램(다폭세틴염산염)_(67.2mg/1정)","m":"알리코제약(주)","gc":"550502ATB","g":"550502ATB","r":""},{"id":429,"b":"비급여","t":"오남용우려의약품","c":"644701820","n":"엠빅스정50밀리그램(미로데나필염산염)_(56.9mg/1정)","m":"에스케이케미칼(주)","gc":"552301ATB","g":"552301ATB","r":""},{"id":430,"b":"비급여","t":"오남용우려의약품","c":"641605660","n":"누리그라정25밀리그램(실데나필시트르산염)_(35.11mg/1정)","m":"(주)대웅제약","gc":"553302ATB","g":"553302ATB","r":""},{"id":431,"b":"비급여","t":"오남용우려의약품","c":"653404950","n":"엠슈타인정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"동국제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":432,"b":"비급여","t":"오남용우려의약품","c":"644103080","n":"발그리아정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"제이더블유신약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":433,"b":"비급여","t":"오남용우려의약품","c":"652603200","n":"프리야정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"알보젠코리아(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":434,"b":"비급여","t":"오남용우려의약품","c":"647803650","n":"해피그라정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"삼진제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":435,"b":"비급여","t":"오남용우려의약품","c":"057000730","n":"올앳스정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"주식회사 더유제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":436,"b":"비급여","t":"오남용우려의약품","c":"643506250","n":"팔팔정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"한미약품(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":437,"b":"비급여","t":"오남용우려의약품","c":"645604090","n":"바미라크정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"대화제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":438,"b":"비급여","t":"오남용우려의약품","c":"052402000","n":"토르에스정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)인트로바이오파마","gc":"553303ATB","g":"553303ATB","r":""},{"id":439,"b":"비급여","t":"오남용우려의약품","c":"673400330","n":"큐데나필정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"주식회사큐엘파마","gc":"553303ATB","g":"553303ATB","r":""},{"id":440,"b":"비급여","t":"오남용우려의약품","c":"648103240","n":"포르테브이정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"경동제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":441,"b":"비급여","t":"오남용우려의약품","c":"641605420","n":"누리그라정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)대웅제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":442,"b":"비급여","t":"오남용우려의약품","c":"643307720","n":"센글라정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)종근당","gc":"553303ATB","g":"553303ATB","r":""},{"id":443,"b":"비급여","t":"오남용우려의약품","c":"694000860","n":"대웅바이오실데나필정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"대웅바이오(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":444,"b":"비급여","t":"오남용우려의약품","c":"642203200","n":"부광실데나필정50밀리그램_(70.23mg/1정)","m":"부광약품(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":445,"b":"비급여","t":"오남용우려의약품","c":"644308620","n":"아네르츄정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"한국유나이티드제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":446,"b":"비급여","t":"오남용우려의약품","c":"073400050","n":"비아그라정50밀리그람(실데나필시트르산염)_(70.23mg/1정)","m":"비아트리스코리아(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":447,"b":"비급여","t":"오남용우려의약품","c":"648604280","n":"그대로필정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)씨엠지제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":448,"b":"비급여","t":"오남용우려의약품","c":"641704350","n":"일양실데나필정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"일양약품(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":449,"b":"비급여","t":"오남용우려의약품","c":"641907430","n":"오바램정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)보령","gc":"553303ATB","g":"553303ATB","r":""},{"id":450,"b":"비급여","t":"오남용우려의약품","c":"657309040","n":"자이그라정50밀리그램(실데나필시트르산염)_(70.225mg/1정)","m":"동구바이오제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":451,"b":"비급여","t":"오남용우려의약품","c":"653806380","n":"실데그라정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"신일제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":452,"b":"비급여","t":"오남용우려의약품","c":"658204780","n":"브이그라정50밀리그램(실데나필시트르산염)_(70.225mg/1정)","m":"㈜비보존제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":453,"b":"비급여","t":"오남용우려의약품","c":"669605680","n":"아이그라정50밀리그램(실데나필시트르산염)_(70.225mg/1정)","m":"(주)아이월드제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":454,"b":"비급여","t":"오남용우려의약품","c":"654702230","n":"퀵맥스정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"케이엠에스제약(주)","gc":"553303ATB","g":"553303ATB","r":""},{"id":455,"b":"비급여","t":"오남용우려의약품","c":"059600600","n":"실데나킴정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)킴스제약","gc":"553303ATB","g":"553303ATB","r":""},{"id":456,"b":"비급여","t":"오남용우려의약품","c":"693200990","n":"나비그라정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"(주)킵스바이오파마","gc":"553303ATB","g":"553303ATB","r":""},{"id":457,"b":"비급여","t":"오남용우려의약품","c":"622600030","n":"비닉스구강붕해필름50밀리그램(실데나필시트르산염)_(70.23mg/1장)","m":"(주)씨엘팜","gc":"553303ATD","g":"553303ATD","r":""},{"id":458,"b":"비급여","t":"오남용우려의약품","c":"657306110","n":"자이그라구강붕해필름50mg(실데나필시트르산염)_(70.23mg/1장)","m":"(주)동구바이오제약","gc":"553303ATD","g":"553303ATD","r":""},{"id":459,"b":"비급여","t":"오남용우려의약품","c":"641605920","n":"누리그라구강붕해필름50밀리그램(실데나필시트르산염)_(70.23mg/1장)","m":"(주)대웅제약","gc":"553303ATD","g":"553303ATD","r":""},{"id":460,"b":"비급여","t":"오남용우려의약품","c":"643703680","n":"맥시그라구강붕해정50밀리그램(실데나필시트르산염)_(70.23mg/1정)","m":"국제약품(주)","gc":"553303ATD","g":"553303ATD","r":""},{"id":461,"b":"비급여","t":"오남용우려의약품","c":"652903310","n":"비아그라엘구강붕해필름50밀리그램(실데나필시트르산염)_(70.23mg/1장)","m":"(주)서울제약","gc":"553303ATD","g":"553303ATD","r":""},{"id":462,"b":"비급여","t":"오남용우려의약품","c":"641805160","n":"이그니스구강용해필름50밀리그램(실데나필시트르산염)_(70.23mg/1장)","m":"광동제약(주)","gc":"553303ATD","g":"553303ATD","r":""},{"id":463,"b":"비급여","t":"오남용우려의약품","c":"653404940","n":"엠슈타인정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"동국제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":464,"b":"비급여","t":"오남용우려의약품","c":"644103090","n":"발그리아정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"제이더블유신약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":465,"b":"비급여","t":"오남용우려의약품","c":"665506300","n":"유니그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"한국유니온제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":466,"b":"비급여","t":"오남용우려의약품","c":"647803640","n":"해피그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"삼진제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":467,"b":"비급여","t":"오남용우려의약품","c":"645604080","n":"바미라크정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"대화제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":468,"b":"비급여","t":"오남용우려의약품","c":"694000850","n":"대웅바이오실데나필정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"대웅바이오(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":469,"b":"비급여","t":"오남용우려의약품","c":"057000210","n":"올앳스정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"주식회사 더유제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":470,"b":"비급여","t":"오남용우려의약품","c":"052402010","n":"토르에스정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)인트로바이오파마","gc":"553304ATB","g":"553304ATB","r":""},{"id":471,"b":"비급여","t":"오남용우려의약품","c":"673400320","n":"큐데나필정100밀리그램(실데나필시트르산염)_(0.14045mg/1정)","m":"주식회사큐엘파마","gc":"553304ATB","g":"553304ATB","r":""},{"id":472,"b":"비급여","t":"오남용우려의약품","c":"648103160","n":"포르테브이정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"경동제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":473,"b":"비급여","t":"오남용우려의약품","c":"649102060","n":"뉴비그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"한국휴텍스제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":474,"b":"비급여","t":"오남용우려의약품","c":"663605410","n":"보그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"한국프라임제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":475,"b":"비급여","t":"오남용우려의약품","c":"654004100","n":"비아맥스정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"아주약품(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":476,"b":"비급여","t":"오남용우려의약품","c":"654304600","n":"비아리스정(실데나필시트르산염)_(0.14045g/1정)","m":"오스틴제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":477,"b":"비급여","t":"오남용우려의약품","c":"653102650","n":"실비에정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)비씨월드제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":478,"b":"비급여","t":"오남용우려의약품","c":"657305780","n":"자이그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)동구바이오제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":479,"b":"비급여","t":"오남용우려의약품","c":"665001640","n":"칸데그라정(실데나필시트르산염)_(0.14045g/1정)","m":"(주)경보제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":480,"b":"비급여","t":"오남용우려의약품","c":"642203190","n":"부광실데나필정100밀리그램_(0.14045g/1정)","m":"부광약품(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":481,"b":"비급여","t":"오남용우려의약품","c":"643307710","n":"센글라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)종근당","gc":"553304ATB","g":"553304ATB","r":""},{"id":482,"b":"비급여","t":"오남용우려의약품","c":"641704360","n":"일양실데나필정100밀리그램_(0.14045g/1정)","m":"일양약품(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":483,"b":"비급여","t":"오남용우려의약품","c":"643703450","n":"맥시그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"국제약품(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":484,"b":"비급여","t":"오남용우려의약품","c":"657202350","n":"이레나필정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"환인제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":485,"b":"비급여","t":"오남용우려의약품","c":"644003270","n":"발탁스정100mg(실데나필시트르산염)_(0.14045g/1정)","m":"삼익제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":486,"b":"비급여","t":"오남용우려의약품","c":"641605430","n":"누리그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)대웅제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":487,"b":"비급여","t":"오남용우려의약품","c":"652603120","n":"프리야정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"알보젠코리아(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":488,"b":"비급여","t":"오남용우려의약품","c":"643506240","n":"팔팔정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"한미약품(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":489,"b":"비급여","t":"오남용우려의약품","c":"643202350","n":"비야정100mg(실데나필시트르산염)_(0.14045g/1정)","m":"동성제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":490,"b":"비급여","t":"오남용우려의약품","c":"657804960","n":"푸로그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"하나제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":491,"b":"비급여","t":"오남용우려의약품","c":"655605670","n":"한올포미스터정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"한올바이오파마(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":492,"b":"비급여","t":"오남용우려의약품","c":"648604290","n":"그대로필정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)씨엠지제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":493,"b":"비급여","t":"오남용우려의약품","c":"671805240","n":"아그나필정100mg(실데나필시트르산염)_(0.14045g/1정)","m":"대원제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":494,"b":"비급여","t":"오남용우려의약품","c":"670606470","n":"프리스틴정100mg(실데나필시트르산염)_(0.14045g/1정)","m":"(주)휴온스","gc":"553304ATB","g":"553304ATB","r":""},{"id":495,"b":"비급여","t":"오남용우려의약품","c":"073400010","n":"비아그라정100밀리그람(실데나필시트르산염)_(0.14045g/1정)","m":"비아트리스코리아(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":496,"b":"비급여","t":"오남용우려의약품","c":"641907420","n":"오바램정100밀리그램(실데나필시트르산염)_(140.45mg/1정)","m":"(주)보령","gc":"553304ATB","g":"553304ATB","r":""},{"id":497,"b":"비급여","t":"오남용우려의약품","c":"057600970","n":"다나그라정100밀리그램(실데나필시트르산염)_(0.1g/1정)","m":"주식회사다나젠","gc":"553304ATB","g":"553304ATB","r":""},{"id":498,"b":"비급여","t":"오남용우려의약품","c":"653806370","n":"실데그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"신일제약(주)","gc":"553304ATB","g":"553304ATB","r":""},{"id":499,"b":"비급여","t":"오남용우려의약품","c":"658204770","n":"브이그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"㈜비보존제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":500,"b":"비급여","t":"오남용우려의약품","c":"669605690","n":"아이그라정100밀리그램(실데나필시트르산염)_(140.45g/1정)","m":"(주)아이월드제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":501,"b":"비급여","t":"오남용우려의약품","c":"059600610","n":"실데나킴정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)킴스제약","gc":"553304ATB","g":"553304ATB","r":""},{"id":502,"b":"비급여","t":"오남용우려의약품","c":"693201030","n":"나비그라정100밀리그램(실데나필시트르산염)_(0.14045g/1정)","m":"(주)킵스바이오파마","gc":"553304ATB","g":"553304ATB","r":""},{"id":503,"b":"비급여","t":"오남용우려의약품","c":"652903320","n":"비아그라엘구강붕해필름100밀리그램(실데나필시트르산염)_(140.45mg/1장)","m":"(주)서울제약","gc":"553304ATD","g":"553304ATD","r":""},{"id":504,"b":"비급여","t":"오남용우려의약품","c":"642503020","n":"자이데나정100밀리그램(유데나필)_(0.1g/1정)","m":"동아에스티(주)","gc":"553401ATB","g":"553401ATB","r":""},{"id":505,"b":"비급여","t":"오남용우려의약품","c":"642503030","n":"자이데나정200밀리그램(유데나필)_(0.2g/1정)","m":"동아에스티(주)","gc":"553402ATB","g":"553402ATB","r":""},{"id":506,"b":"비급여","t":"오남용우려의약품","c":"642506310","n":"자이데나정50밀리그램(유데나필)_(50mg/1정)","m":"동아에스티(주)","gc":"553403ATB","g":"553403ATB","r":""},{"id":507,"b":"비급여","t":"오남용우려의약품","c":"642507050","n":"자이데나정75밀리그램(유데나필)_(75mg/1정)","m":"동아에스티(주)","gc":"553404ATB","g":"553404ATB","r":""},{"id":508,"b":"비급여","t":"오남용우려의약품","c":"650204421","n":"그래서산5밀리그램(타다라필)_(5mg/1포)","m":"안국약품(주)","gc":"560701APD","g":"560701APD","r":""},{"id":509,"b":"비급여","t":"오남용우려의약품","c":"649102790","n":"뉴씨그라정5mg(타다라필)_(5mg/1정)","m":"한국휴텍스제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":510,"b":"비급여","t":"오남용우려의약품","c":"658202870","n":"헤로스정5mg(타다라필)_(5mg/1정)","m":"(주)비보존제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":511,"b":"비급여","t":"오남용우려의약품","c":"644103070","n":"발그나필정5밀리그램(타다라필)_(5mg/1정)","m":"제이더블유신약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":512,"b":"비급여","t":"오남용우려의약품","c":"648603100","n":"제대로필정5밀리그램(타다라필)_(5mg/1정)","m":"(주)씨엠지제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":513,"b":"비급여","t":"오남용우려의약품","c":"622805360","n":"시알엠정5밀리그램(타다라필)_(5mg/1정)","m":"(주)마더스제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":514,"b":"비급여","t":"오남용우려의약품","c":"643507080","n":"구구정5밀리그램(타다라필)_(5mg/1정)","m":"한미약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":515,"b":"비급여","t":"오남용우려의약품","c":"654004590","n":"썬카정5밀리그램(타다라필)_(5mg/1정)","m":"아주약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":516,"b":"비급여","t":"오남용우려의약품","c":"645905790","n":"세니트엔정5mg(타다라필)_(5mg/1정)","m":"동광제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":517,"b":"비급여","t":"오남용우려의약품","c":"662503220","n":"일나스정5밀리그램(타다라필)_(5mg/1정)","m":"(주)넥스팜코리아","gc":"560701ATB","g":"560701ATB","r":""},{"id":518,"b":"비급여","t":"오남용우려의약품","c":"656003820","n":"데일라정5mg(타다라필)_(5mg/1정)","m":"알리코제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":519,"b":"비급여","t":"오남용우려의약품","c":"642104700","n":"타다포스정5mg(타다라필)_(5mg/1정)","m":"(주)유한양행","gc":"560701ATB","g":"560701ATB","r":""},{"id":520,"b":"비급여","t":"오남용우려의약품","c":"057000720","n":"윕스정5밀리그램(타다라필)_(5mg/1정)","m":"주식회사 더유제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":521,"b":"비급여","t":"오남용우려의약품","c":"052401980","n":"토르티정5밀리그램(타다라필)_(5mg/1정)","m":"(주)인트로바이오파마","gc":"560701ATB","g":"560701ATB","r":""},{"id":522,"b":"비급여","t":"오남용우려의약품","c":"648103580","n":"더포르테씨정5밀리그램(타다라필)_(5mg/1정)","m":"경동제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":523,"b":"비급여","t":"오남용우려의약품","c":"652603590","n":"타다프리정5밀리그램(타다라필)_(5mg/1정)","m":"알보젠코리아(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":524,"b":"비급여","t":"오남용우려의약품","c":"645404350","n":"하나롱정5밀리그램(타다라필)_(5mg/1정)","m":"제일약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":525,"b":"비급여","t":"오남용우려의약품","c":"657306620","n":"자이리스정5mg(타다라필)_(5mg/1정)","m":"(주)동구바이오제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":526,"b":"비급여","t":"오남용우려의약품","c":"642905420","n":"토네이드정5밀리그램(타다라필)_(5mg/1정)","m":"일동제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":527,"b":"비급여","t":"오남용우려의약품","c":"653403230","n":"엠스트롱정5밀리그램(타다라필)_(5mg/1정)","m":"동국제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":528,"b":"비급여","t":"오남용우려의약품","c":"664901790","n":"시아놀정5밀리그램(타다라필)_(5mg/1정)","m":"성원애드콕제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":529,"b":"비급여","t":"오남용우려의약품","c":"670607270","n":"이팔정5mg(타다라필)_(5mg/1정)","m":"(주)휴온스","gc":"560701ATB","g":"560701ATB","r":""},{"id":530,"b":"비급여","t":"오남용우려의약품","c":"641705030","n":"일양타다라필정5mg(타다라필)_(5mg/1정)","m":"일양약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":531,"b":"비급여","t":"오남용우려의약품","c":"621802630","n":"롱티메정5mg(타다라필)_(5mg/1정)","m":"(주)한국파비스제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":532,"b":"비급여","t":"오남용우려의약품","c":"643507170","n":"구구츄정5밀리그램(타다라필)_(5mg/1정)","m":"한미약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":533,"b":"비급여","t":"오남용우려의약품","c":"693901480","n":"타올라스정5밀리그램(타다라필)_(5mg/1정)","m":"(주)셀트리온제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":534,"b":"비급여","t":"오남용우려의약품","c":"643307010","n":"센돔정5밀리그램(타다라필)_(5mg/1정)","m":"(주)종근당","gc":"560701ATB","g":"560701ATB","r":""},{"id":535,"b":"비급여","t":"오남용우려의약품","c":"670800500","n":"시알리스정5밀리그램(타다라필)_(5mg/1정)","m":"한국릴리(유)","gc":"560701ATB","g":"560701ATB","r":""},{"id":536,"b":"비급여","t":"오남용우려의약품","c":"649507250","n":"시알정5밀리그램(타다라필)_(5mg/1정)","m":"유니메드제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":537,"b":"비급여","t":"오남용우려의약품","c":"641606060","n":"타오르정5밀리그램(타다라필)_(5mg/1정)","m":"(주)대웅제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":538,"b":"비급여","t":"오남용우려의약품","c":"669501860","n":"고든정5mg(타다라필)_(5mg/1정)","m":"(주)씨티씨바이오","gc":"560701ATB","g":"560701ATB","r":""},{"id":539,"b":"비급여","t":"오남용우려의약품","c":"671806720","n":"시알롱기정5mg(타다라필)_(5mg/1정)","m":"대원제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":540,"b":"비급여","t":"오남용우려의약품","c":"657806490","n":"제이케이(JK)정5밀리그램(타다라필)_(5mg/1정)","m":"하나제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":541,"b":"비급여","t":"오남용우려의약품","c":"671704650","n":"카마라필정5밀리그램(타다라필)_(5mg/1정)","m":"주식회사제뉴원사이언스","gc":"560701ATB","g":"560701ATB","r":""},{"id":542,"b":"비급여","t":"오남용우려의약품","c":"655604700","n":"포드림정5mg(타다라필)_(5mg/1정)","m":"한올바이오파마(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":543,"b":"비급여","t":"오남용우려의약품","c":"643704040","n":"빅토리스정5밀리그램(타다라필)_(5mg/1정)","m":"국제약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":544,"b":"비급여","t":"오남용우려의약품","c":"642403960","n":"일라정5mg(타다라필)_(5mg/1정)","m":"영진약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":545,"b":"비급여","t":"오남용우려의약품","c":"647804220","n":"해피롱정5밀리그램(타다라필)_(5mg/1정)","m":"삼진제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":546,"b":"비급여","t":"오남용우려의약품","c":"642203710","n":"부광타다라필정5mg_(5mg/1정)","m":"부광약품(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":547,"b":"비급여","t":"오남용우려의약품","c":"673400440","n":"트라이필정5밀리그램(타다라필)_(5mg/1정)","m":"주식회사큐엘파마","gc":"560701ATB","g":"560701ATB","r":""},{"id":548,"b":"비급여","t":"오남용우려의약품","c":"694003570","n":"시알탐정5밀리그램(타다라필)_(5mg/1정)","m":"대웅바이오(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":549,"b":"비급여","t":"오남용우려의약품","c":"060500980","n":"탄탄정5밀리그램(타다라필)_(5mg/1정)","m":"(주)엘앤씨바이오","gc":"560701ATB","g":"560701ATB","r":""},{"id":550,"b":"비급여","t":"오남용우려의약품","c":"641907060","n":"오설램정5밀리그램(타다라필)_(5mg/1정)","m":"(주)보령","gc":"560701ATB","g":"560701ATB","r":""},{"id":551,"b":"비급여","t":"오남용우려의약품","c":"647304640","n":"엘다라필정5밀리그램(타다라필)_(5mg/1정)","m":"에이치엘비제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":552,"b":"비급여","t":"오남용우려의약품","c":"652903870","n":"불티움정5밀리그램(타다라필)_(5mg/1정)","m":"(주)서울제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":553,"b":"비급여","t":"오남용우려의약품","c":"053301160","n":"유로빅정5밀리그램(타다라필)_(5mg/1정)","m":"㈜중헌제약","gc":"560701ATB","g":"560701ATB","r":""},{"id":554,"b":"비급여","t":"오남용우려의약품","c":"654702250","n":"롱맥스정5밀리그램(타다라필)_(5mg/1정)","m":"케이엠에스제약(주)","gc":"560701ATB","g":"560701ATB","r":""},{"id":555,"b":"비급여","t":"오남용우려의약품","c":"693201620","n":"더플러스정5밀리그램(타다라필)_(5mg/1정)","m":"(주)킵스바이오파마","gc":"560701ATB","g":"560701ATB","r":""},{"id":556,"b":"비급여","t":"오남용우려의약품","c":"669501520","n":"고든구강용해필름5mg(타다라필)_(5mg/1장)","m":"(주)씨티씨바이오","gc":"560701ATD","g":"560701ATD","r":""},{"id":557,"b":"비급여","t":"오남용우려의약품","c":"648603040","n":"제대로필구강용해필름5밀리그램(타다라필)_(5mg/1장)","m":"(주)씨엠지제약","gc":"560701ATD","g":"560701ATD","r":""},{"id":558,"b":"비급여","t":"오남용우려의약품","c":"650204441","n":"그래서산20밀리그램(타다라필)_(20mg/1포)","m":"안국약품(주)","gc":"560702APD","g":"560702APD","r":""},{"id":559,"b":"비급여","t":"오남용우려의약품","c":"669502480","n":"고든정20mg(타다라필)_(20mg/1정)","m":"(주)씨티씨바이오","gc":"560702ATB","g":"560702ATB","r":""},{"id":560,"b":"비급여","t":"오남용우려의약품","c":"643507040","n":"구구정20밀리그램(타다라필)_(20mg/1정)","m":"한미약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":561,"b":"비급여","t":"오남용우려의약품","c":"642003830","n":"아작스정20밀리그램(타다라필)_(20mg/1정)","m":"현대약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":562,"b":"비급여","t":"오남용우려의약품","c":"670607280","n":"이팔정20mg(타다라필)_(20mg/1정)","m":"(주)휴온스","gc":"560702ATB","g":"560702ATB","r":""},{"id":563,"b":"비급여","t":"오남용우려의약품","c":"641606070","n":"타오르정20밀리그램(타다라필)_(20mg/1정)","m":"(주)대웅제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":564,"b":"비급여","t":"오남용우려의약품","c":"657806510","n":"제이케이(JK)정20밀리그램(타다라필)_(20mg/1정)","m":"하나제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":565,"b":"비급여","t":"오남용우려의약품","c":"640903030","n":"시알라필정20mg(타다라필)_(20mg/1정)","m":"(주)일화","gc":"560702ATB","g":"560702ATB","r":""},{"id":566,"b":"비급여","t":"오남용우려의약품","c":"622805350","n":"시알엠정20밀리그램(타다라필)_(20mg/1정)","m":"(주)마더스제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":567,"b":"비급여","t":"오남용우려의약품","c":"645208890","n":"조이롱정20밀리그램(타다라필)_(20mg/1정)","m":"에이프로젠제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":568,"b":"비급여","t":"오남용우려의약품","c":"657306610","n":"자이리스정20mg(타다라필)_(20mg/1정)","m":"(주)동구바이오제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":569,"b":"비급여","t":"오남용우려의약품","c":"642403950","n":"일라정20mg(타다라필)_(20mg/1정)","m":"영진약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":570,"b":"비급여","t":"오남용우려의약품","c":"643507180","n":"구구츄정20밀리그램(타다라필)_(20mg/1정)","m":"한미약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":571,"b":"비급여","t":"오남용우려의약품","c":"654004600","n":"썬카정20밀리그램(타다라필)_(20mg/1정)","m":"아주약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":572,"b":"비급여","t":"오남용우려의약품","c":"643307000","n":"센돔정20밀리그램(타다라필)_(20mg/1정)","m":"(주)종근당","gc":"560702ATB","g":"560702ATB","r":""},{"id":573,"b":"비급여","t":"오남용우려의약품","c":"645905760","n":"세니트엔정20mg(타다라필)_(20mg/1정)","m":"동광제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":574,"b":"비급여","t":"오남용우려의약품","c":"642203730","n":"부광타다라필정20mg_(20mg/1정)","m":"부광약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":575,"b":"비급여","t":"오남용우려의약품","c":"052401990","n":"토르티정20밀리그램(타다라필)_(20mg/1정)","m":"(주)인트로바이오파마","gc":"560702ATB","g":"560702ATB","r":""},{"id":576,"b":"비급여","t":"오남용우려의약품","c":"648103590","n":"더포르테씨정20밀리그램(타다라필)_(20mg/1정)","m":"경동제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":577,"b":"비급여","t":"오남용우려의약품","c":"057000550","n":"윕스정20밀리그램(타다라필)_(20mg/1정)","m":"주식회사 더유제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":578,"b":"비급여","t":"오남용우려의약품","c":"642104690","n":"타다포스정20mg(타다라필)_(20mg/1정)","m":"(주)유한양행","gc":"560702ATB","g":"560702ATB","r":""},{"id":579,"b":"비급여","t":"오남용우려의약품","c":"645404340","n":"하나롱정20밀리그램(타다라필)_(20mg/1정)","m":"제일약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":580,"b":"비급여","t":"오남용우려의약품","c":"664901800","n":"시아놀정20밀리그램(타다라필)_(20mg/1정)","m":"성원애드콕제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":581,"b":"비급여","t":"오남용우려의약품","c":"661904470","n":"푸로리스정20mg(타다라필)_(20mg/1정)","m":"영풍제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":582,"b":"비급여","t":"오남용우려의약품","c":"649507230","n":"시알정20밀리그램(타다라필)_(20mg/1정)","m":"유니메드제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":583,"b":"비급여","t":"오남용우려의약품","c":"641705020","n":"일양타다라필정20mg(타다라필)_(20mg/1정)","m":"일양약품(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":584,"b":"비급여","t":"오남용우려의약품","c":"642905440","n":"토네이드정20밀리그램(타다라필)_(20mg/1정)","m":"일동제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":585,"b":"비급여","t":"오남용우려의약품","c":"621802620","n":"롱티메정20mg(타다라필)_(20mg/1정)","m":"(주)한국파비스제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":586,"b":"비급여","t":"오남용우려의약품","c":"653403250","n":"엠스트롱정20밀리그램(타다라필)_(20mg/1정)","m":"동국제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":587,"b":"비급여","t":"오남용우려의약품","c":"652603580","n":"타다프리정20밀리그램(타다라필)_(20mg/1정)","m":"알보젠코리아(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":588,"b":"비급여","t":"오남용우려의약품","c":"060500970","n":"탄탄정20밀리그램(타다라필)_(20mg/1정)","m":"(주)엘앤씨바이오","gc":"560702ATB","g":"560702ATB","r":""},{"id":589,"b":"비급여","t":"오남용우려의약품","c":"658202890","n":"헤로스정20mg(타다라필)_(20mg/1정)","m":"(주)비보존제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":590,"b":"비급여","t":"오남용우려의약품","c":"647804210","n":"해피롱정20밀리그램(타다라필)_(20mg/1정)","m":"삼진제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":591,"b":"비급여","t":"오남용우려의약품","c":"648603770","n":"제대로필정20mg(타다라필)_(20mg/1정)","m":"(주)씨엠지제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":592,"b":"비급여","t":"오남용우려의약품","c":"649001820","n":"케이론정20밀리그램(타다라필)_(20mg/1정)","m":"풍림무약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":593,"b":"비급여","t":"오남용우려의약품","c":"671806740","n":"시알롱기정20mg(타다라필)_(20mg/1정)","m":"대원제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":594,"b":"비급여","t":"오남용우려의약품","c":"655604690","n":"포드림정20mg(타다라필)_(20mg/1정)","m":"한올바이오파마(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":595,"b":"비급여","t":"오남용우려의약품","c":"671704640","n":"카마라필정20밀리그램(타다라필)_(20mg/1정)","m":"주식회사제뉴원사이언스","gc":"560702ATB","g":"560702ATB","r":""},{"id":596,"b":"비급여","t":"오남용우려의약품","c":"693901490","n":"타올라스정20밀리그램(타다라필)_(20mg/1정)","m":"(주)셀트리온제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":597,"b":"비급여","t":"오남용우려의약품","c":"673400450","n":"트라이필정20밀리그램(타다라필)_(20mg/1정)","m":"주식회사큐엘파마","gc":"560702ATB","g":"560702ATB","r":""},{"id":598,"b":"비급여","t":"오남용우려의약품","c":"694003560","n":"시알탐정20밀리그램(타다라필)_(20mg/1정)","m":"대웅바이오(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":599,"b":"비급여","t":"오남용우려의약품","c":"053301180","n":"유로빅정20밀리그램(타다라필)_(20mg/1정)","m":"㈜중헌제약","gc":"560702ATB","g":"560702ATB","r":""},{"id":600,"b":"비급여","t":"오남용우려의약품","c":"641907040","n":"오설램정20밀리그램(타다라필)_(20mg/1정)","m":"(주)보령","gc":"560702ATB","g":"560702ATB","r":""},{"id":601,"b":"비급여","t":"오남용우려의약품","c":"647304650","n":"엘다라필정20밀리그램(타다라필)_(20mg/1정)","m":"에이치엘비제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":602,"b":"비급여","t":"오남용우려의약품","c":"670800110","n":"시알리스정20밀리그램(타다라필)_(20mg/1정)","m":"한국릴리(유)","gc":"560702ATB","g":"560702ATB","r":""},{"id":603,"b":"비급여","t":"오남용우려의약품","c":"654702240","n":"롱맥스정20밀리그램(타다라필)_(20mg/1정)","m":"케이엠에스제약(주)","gc":"560702ATB","g":"560702ATB","r":""},{"id":604,"b":"비급여","t":"오남용우려의약품","c":"645604620","n":"설레구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"대화제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":605,"b":"비급여","t":"오남용우려의약품","c":"652903550","n":"불티움구강붕해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)서울제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":606,"b":"비급여","t":"오남용우려의약품","c":"657306660","n":"자이리스구강붕해필름20mg(타다라필)_(20mg/1장)","m":"(주)동구바이오제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":607,"b":"비급여","t":"오남용우려의약품","c":"670304720","n":"타오롱구강붕해필름20밀리그램(타다라필)_(20mg/1장)","m":"코오롱제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":608,"b":"비급여","t":"오남용우려의약품","c":"628801700","n":"타다필구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)휴비스트제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":609,"b":"비급여","t":"오남용우려의약품","c":"645905770","n":"세니트엔구강용해필름20mg(타다라필)_(20mg/1장)","m":"동광제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":610,"b":"비급여","t":"오남용우려의약품","c":"643307040","n":"센돔구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)종근당","gc":"560702ATD","g":"560702ATD","r":""},{"id":611,"b":"비급여","t":"오남용우려의약품","c":"649102820","n":"뉴씨그라구강용해필름20mg(타다라필)_(20mg/1장)","m":"한국휴텍스제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":612,"b":"비급여","t":"오남용우려의약품","c":"622600090","n":"센트립구강용해필름20mg(타다라필)_(20mg/1장)","m":"(주)씨엘팜","gc":"560702ATD","g":"560702ATD","r":""},{"id":613,"b":"비급여","t":"오남용우려의약품","c":"643903370","n":"이렉시멈구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"삼일제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":614,"b":"비급여","t":"오남용우려의약품","c":"671806800","n":"시알롱기구강용해필름20mg(타다라필)_(20mg/1정)","m":"대원제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":615,"b":"비급여","t":"오남용우려의약품","c":"641805740","n":"타다롱구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"광동제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":616,"b":"비급여","t":"오남용우려의약품","c":"669501420","n":"고든구강용해필름20mg(타다라필)_(20mg/1장)","m":"(주)씨티씨바이오","gc":"560702ATD","g":"560702ATD","r":""},{"id":617,"b":"비급여","t":"오남용우려의약품","c":"641606050","n":"타오르구강붕해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)대웅제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":618,"b":"비급여","t":"오남용우려의약품","c":"648603030","n":"제대로필구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)씨엠지제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":619,"b":"비급여","t":"오남용우려의약품","c":"669605190","n":"시아라필구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"(주)아이월드제약","gc":"560702ATD","g":"560702ATD","r":""},{"id":620,"b":"비급여","t":"오남용우려의약품","c":"673400410","n":"카다라필구강붕해필름20밀리그램(타다라필)_(20mg/1장)","m":"주식회사큐엘파마","gc":"560702ATD","g":"560702ATD","r":""},{"id":621,"b":"비급여","t":"오남용우려의약품","c":"660703720","n":"위더굿구강붕해필름20밀리그램(타다라필)_(20mg/1장)","m":"위더스제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":622,"b":"비급여","t":"오남용우려의약품","c":"657807760","n":"제이케이(JK)구강용해필름20밀리그램(타다라필)_(20mg/1장)","m":"하나제약(주)","gc":"560702ATD","g":"560702ATD","r":""},{"id":623,"b":"비급여","t":"오남용우려의약품","c":"670104090","n":"스타라필구강용해필름20밀리그램(타다라필)_(20mg/1매)","m":"(주)팜젠사이언스","gc":"560702ATD","g":"560702ATD","r":""},{"id":624,"b":"비급여","t":"오남용우려의약품","c":"650204431","n":"그래서산10밀리그램(타다라필)_(10mg/1포)","m":"안국약품(주)","gc":"560703APD","g":"560703APD","r":""},{"id":625,"b":"비급여","t":"오남용우려의약품","c":"643307020","n":"센돔정10밀리그램(타다라필)_(10mg/1정)","m":"(주)종근당","gc":"560703ATB","g":"560703ATB","r":""},{"id":626,"b":"비급여","t":"오남용우려의약품","c":"641606080","n":"타오르정10밀리그램(타다라필)_(10mg/1정)","m":"(주)대웅제약","gc":"560703ATB","g":"560703ATB","r":""},{"id":627,"b":"비급여","t":"오남용우려의약품","c":"670800100","n":"시알리스정10밀리그램(타다라필)_(10mg/1정)","m":"한국릴리(유)","gc":"560703ATB","g":"560703ATB","r":""},{"id":628,"b":"비급여","t":"오남용우려의약품","c":"669502470","n":"고든정10mg(타다라필)_(10mg/1정)","m":"(주)씨티씨바이오","gc":"560703ATB","g":"560703ATB","r":""},{"id":629,"b":"비급여","t":"오남용우려의약품","c":"642104710","n":"타다포스정10mg(타다라필)_(10mg/1정)","m":"(주)유한양행","gc":"560703ATB","g":"560703ATB","r":""},{"id":630,"b":"비급여","t":"오남용우려의약품","c":"643507190","n":"구구츄정10밀리그램(타다라필)_(10mg/1정)","m":"한미약품(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":631,"b":"비급여","t":"오남용우려의약품","c":"052401970","n":"토르티정10밀리그램(타다라필)_(10mg/1정)","m":"(주)인트로바이오파마","gc":"560703ATB","g":"560703ATB","r":""},{"id":632,"b":"비급여","t":"오남용우려의약품","c":"643507050","n":"구구정10밀리그램(타다라필)_(10mg/1정)","m":"한미약품(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":633,"b":"비급여","t":"오남용우려의약품","c":"657806500","n":"제이케이(JK)정10밀리그램(타다라필)_(10mg/1정)","m":"하나제약(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":634,"b":"비급여","t":"오남용우려의약품","c":"671806730","n":"시알롱기정10mg(타다라필)_(10mg/1정)","m":"대원제약(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":635,"b":"비급여","t":"오남용우려의약품","c":"642905410","n":"토네이드정10밀리그램(타다라필)_(10mg/1정)","m":"일동제약(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":636,"b":"비급여","t":"오남용우려의약품","c":"647804160","n":"해피롱정10밀리그램(타다라필)_(10mg/1정)","m":"삼진제약(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":637,"b":"비급여","t":"오남용우려의약품","c":"698004060","n":"카라마필정10밀리그램(타다라필)_(10mg/1정)","m":"(주)제뉴파마","gc":"560703ATB","g":"560703ATB","r":""},{"id":638,"b":"비급여","t":"오남용우려의약품","c":"053301170","n":"유로빅정10밀리그램(타다라필)_(10mg/1정)","m":"㈜중헌제약","gc":"560703ATB","g":"560703ATB","r":""},{"id":639,"b":"비급여","t":"오남용우려의약품","c":"694003550","n":"시알탐정10밀리그램(타다라필)_(10mg/1정)","m":"대웅바이오(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":640,"b":"비급여","t":"오남용우려의약품","c":"057001630","n":"윕스정10밀리그램(타다라필)_(10mg/1정)","m":"주식회사 더유제약","gc":"560703ATB","g":"560703ATB","r":""},{"id":641,"b":"비급여","t":"오남용우려의약품","c":"641907050","n":"오설램정10밀리그램(타다라필)_(10mg/1정)","m":"(주)보령","gc":"560703ATB","g":"560703ATB","r":""},{"id":642,"b":"비급여","t":"오남용우려의약품","c":"654702260","n":"롱맥스정10밀리그램(타다라필)_(10mg/1정)","m":"케이엠에스제약(주)","gc":"560703ATB","g":"560703ATB","r":""},{"id":643,"b":"비급여","t":"오남용우려의약품","c":"671806790","n":"시알롱기구강용해필름10mg(타다라필)_(10mg/1정)","m":"대원제약(주)","gc":"560703ATD","g":"560703ATD","r":""},{"id":644,"b":"비급여","t":"오남용우려의약품","c":"622600100","n":"센트립구강용해필름10mg(타다라필)_(10mg/1장)","m":"(주)씨엘팜","gc":"560703ATD","g":"560703ATD","r":""},{"id":645,"b":"비급여","t":"오남용우려의약품","c":"648602960","n":"제대로필구강용해필름10밀리그램(타다라필)_(10mg/1장)","m":"(주)씨엠지제약","gc":"560703ATD","g":"560703ATD","r":""},{"id":646,"b":"비급여","t":"오남용우려의약품","c":"645604630","n":"설레구강용해필름10밀리그램(타다라필)_(10mg/1장)","m":"대화제약(주)","gc":"560703ATD","g":"560703ATD","r":""},{"id":647,"b":"비급여","t":"오남용우려의약품","c":"669501530","n":"고든구강용해필름10mg(타다라필)_(10mg/1장)","m":"(주)씨티씨바이오","gc":"560703ATD","g":"560703ATD","r":""},{"id":648,"b":"비급여","t":"오남용우려의약품","c":"652903580","n":"불티움구강붕해필름10밀리그램(타다라필)_(10mg/1장)","m":"(주)서울제약","gc":"560703ATD","g":"560703ATD","r":""},{"id":649,"b":"비급여","t":"오남용우려의약품","c":"643307030","n":"센돔구강용해필름10밀리그램(타다라필)_(10mg/1장)","m":"(주)종근당","gc":"560703ATD","g":"560703ATD","r":""},{"id":650,"b":"비급여","t":"오남용우려의약품","c":"670304710","n":"타오롱구강붕해필름10밀리그램(타다라필)_(10mg/1장)","m":"코오롱제약(주)","gc":"560703ATD","g":"560703ATD","r":""},{"id":651,"b":"비급여","t":"오남용우려의약품","c":"673400420","n":"카다라필구강붕해필름10밀리그램(타다라필)_(10mg/1장)","m":"주식회사큐엘파마","gc":"560703ATD","g":"560703ATD","r":""},{"id":652,"b":"비급여","t":"오남용우려의약품","c":"660703710","n":"위더굿구강붕해필름10밀리그램(타다라필)_(10mg/1장)","m":"위더스제약(주)","gc":"560703ATD","g":"560703ATD","r":""},{"id":653,"b":"비급여","t":"오남용우려의약품","c":"641606040","n":"타오르구강붕해필름10밀리그램(타다라필)_(10mg/1장)","m":"(주)대웅제약","gc":"560703ATD","g":"560703ATD","r":""},{"id":654,"b":"비급여","t":"오남용우려의약품","c":"657807750","n":"제이케이(JK)구강용해필름10밀리그램(타다라필)_(10mg/1장)","m":"하나제약(주)","gc":"560703ATD","g":"560703ATD","r":""},{"id":655,"b":"비급여","t":"오남용우려의약품","c":"646802501","n":"세리비아세립50밀리그램(실데나필)_(50mg/1포)","m":"건일제약(주)","gc":"618301APD","g":"618301APD","r":""},{"id":656,"b":"비급여","t":"오남용우려의약품","c":"643506220","n":"팔팔츄정50밀리그램(실데나필)_(50mg/1정)","m":"한미약품(주)","gc":"618301ATB","g":"618301ATB","r":""},{"id":657,"b":"비급여","t":"오남용우려의약품","c":"669501300","n":"플리즈구강용해필름50밀리그램(실데나필)_(50mg/1장)","m":"(주)씨티씨바이오","gc":"618301ATD","g":"618301ATD","r":""},{"id":658,"b":"비급여","t":"오남용우려의약품","c":"670605870","n":"프리스틴구강용해필름50밀리그램(실데나필)_(50mg/1장)","m":"(주)휴온스","gc":"618301ATD","g":"618301ATD","r":""},{"id":659,"b":"비급여","t":"오남용우려의약품","c":"653402500","n":"엠슈타인구강용해필름50밀리그램(실데나필)_(50mg/1장)","m":"동국제약(주)","gc":"618301ATD","g":"618301ATD","r":""},{"id":660,"b":"비급여","t":"오남용우려의약품","c":"645403570","n":"포르테라구강용해필름50밀리그램(실데나필)_(50mg/1장)","m":"제일약품(주)","gc":"618301ATD","g":"618301ATD","r":""},{"id":661,"b":"비급여","t":"오남용우려의약품","c":"670304990","n":"타오필구강용해필름50밀리그램(실데나필)_(50mg/1장)","m":"코오롱제약(주)","gc":"618301ATD","g":"618301ATD","r":""},{"id":662,"b":"비급여","t":"오남용우려의약품","c":"646802511","n":"세리비아세립100밀리그램(실데나필)_(0.1g/1포)","m":"건일제약(주)","gc":"618302APD","g":"618302APD","r":""},{"id":663,"b":"비급여","t":"오남용우려의약품","c":"643506230","n":"팔팔츄정100밀리그램(실데나필)_(0.1g/1정)","m":"한미약품(주)","gc":"618302ATB","g":"618302ATB","r":""},{"id":664,"b":"비급여","t":"오남용우려의약품","c":"669501380","n":"플리즈구강용해필름100밀리그램(실데나필)_(0.1g/1장)","m":"(주)씨티씨바이오","gc":"618302ATD","g":"618302ATD","r":""},{"id":665,"b":"비급여","t":"오남용우려의약품","c":"653405380","n":"엠슈타인구강용해필름100밀리그램(실데나필)_(0.1g/1장)","m":"동국제약(주)","gc":"618302ATD","g":"618302ATD","r":""},{"id":666,"b":"비급여","t":"오남용우려의약품","c":"643506310","n":"팔팔츄정25밀리그램(실데나필)_(25mg/1정)","m":"한미약품(주)","gc":"618303ATB","g":"618303ATB","r":""},{"id":667,"b":"비급여","t":"오남용우려의약품","c":"643507660","n":"구구탐스캡슐_(1캡슐)","m":"한미약품(주)","gc":"656300ACE","g":"656300ACE","r":""},{"id":668,"b":"비급여","t":"오남용우려의약품","c":"644703730","n":"엠빅스에스구강붕해필름50밀리그램(미로데나필)_(50mg/1장)","m":"에스케이케미칼(주)","gc":"699201ATD","g":"699201ATD","r":""},{"id":669,"b":"비급여","t":"오남용우려의약품","c":"644703870","n":"엠빅스에스구강붕해필름100밀리그램(미로데나필)_(0.1g/1장)","m":"에스케이케미칼(주)","gc":"699202ATD","g":"699202ATD","r":""},{"id":670,"b":"비급여","t":"오남용우려의약품","c":"657309020","n":"구세정15/50밀리그램(클로미프라민염산염,실데나필시트르산염)_(1정)","m":"(주)동구바이오제약","gc":"734500ATB","g":"734500ATB","r":""},{"id":671,"b":"비급여","t":"오남용우려의약품","c":"669502770","n":"원투정15/50밀리그램(클로미프라민염산염,실데나필시트르산염)_(1정)","m":"(주)씨티씨바이오","gc":"734500ATB","g":"734500ATB","r":""},{"id":672,"b":"비급여","t":"사후피임약","c":"651602390","n":"노제스원정(레보노르게스트렐)_(1.5mg/1정)","m":"한화제약(주)","gc":"183403ATB","g":"183403ATB","r":""},{"id":673,"b":"비급여","t":"사후피임약","c":"642000030","n":"노레보원정(레보노르게스트렐)_(1.5mg/1정)","m":"현대약품(주)","gc":"183403ATB","g":"183403ATB","r":""},{"id":674,"b":"비급여","t":"사후피임약","c":"649800440","n":"레보니아원정(레보노르게스트렐)(수출명 : LEVONIAONE Tab)_(1.5mg/1정)","m":"명문제약(주)","gc":"183403ATB","g":"183403ATB","r":""},{"id":675,"b":"비급여","t":"사후피임약","c":"057000920","n":"세븐투에이치정(레보노르게스트렐)_(1.5mg/1정)","m":"주식회사 더유제약","gc":"183403ATB","g":"183403ATB","r":""},{"id":676,"b":"비급여","t":"사후피임약","c":"642307650","n":"이머트라정(레보노르게스트렐)_(1.5mg/1정)","m":"삼성제약(주)","gc":"183403ATB","g":"183403ATB","r":""},{"id":677,"b":"비급여","t":"사후피임약","c":"664601220","n":"애프터원정(레보노르게스트렐)_(1.5mg/1정)","m":"(주)다림바이오텍","gc":"183403ATB","g":"183403ATB","r":""},{"id":678,"b":"비급여","t":"사후피임약","c":"649701810","n":"쎄스콘원정(레보노르게스트렐)_(1.5mg/1정)","m":"지엘파마(주)","gc":"183403ATB","g":"183403ATB","r":""},{"id":679,"b":"비급여","t":"사후피임약","c":"649702850","n":"엘라오일정(울리프리스탈아세테이트)_(30mg/1정)","m":"지엘파마(주)","gc":"615801ATB","g":"615801ATB","r":""},{"id":680,"b":"비급여","t":"사후피임약","c":"642002920","n":"엘라원정(울리프리스탈아세테이트)_(30mg/1정)","m":"현대약품(주)","gc":"615801ATB","g":"615801ATB","r":""},{"id":681,"b":"비급여","t":"사후피임약","c":"057001640","n":"리프리스정(울리프리스탈아세테이트)_(30mg/1정)","m":"주식회사 더유제약","gc":"615801ATB","g":"615801ATB","r":""},{"id":682,"b":"비급여","t":"사후피임약","c":"656005340","n":"엘라리즈정(울리프리스탈아세테이트)_(30mg/1정)","m":"알리코제약(주)","gc":"615801ATB","g":"615801ATB","r":""},{"id":683,"b":"비급여","t":"사후피임약","c":"641807170","n":"이프리시정(울리프리스탈아세테이트)_(30mg/1정)","m":"광동제약(주)","gc":"615801ATB","g":"615801ATB","r":""},{"id":684,"b":"비급여","t":"비만치료제","c":"670608110","n":"올리다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"(주)휴온스","gc":"563501ACH","g":"563501ACH","r":""},{"id":685,"b":"비급여","t":"비만치료제","c":"671704290","n":"제로다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"주식회사제뉴원사이언스","gc":"563501ACH","g":"563501ACH","r":""},{"id":686,"b":"비급여","t":"비만치료제","c":"652604110","n":"올리엣캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"알보젠코리아(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":687,"b":"비급여","t":"비만치료제","c":"653404560","n":"리피엑스캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"동국제약(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":688,"b":"비급여","t":"비만치료제","c":"654702100","n":"올리팻캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"케이엠에스제약(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":689,"b":"비급여","t":"비만치료제","c":"628801660","n":"올다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"(주)휴비스트제약","gc":"563501ACH","g":"563501ACH","r":""},{"id":690,"b":"비급여","t":"비만치료제","c":"644103340","n":"제이다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"제이더블유신약(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":691,"b":"비급여","t":"비만치료제","c":"648604000","n":"올라이트캡슐60mg(오르리스타트)_(60mg/1캡슐)","m":"(주)씨엠지제약","gc":"563501ACH","g":"563501ACH","r":""},{"id":692,"b":"비급여","t":"비만치료제","c":"650205360","n":"리피제로캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"안국약품(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":693,"b":"비급여","t":"비만치료제","c":"694002720","n":"리피컷캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"대웅바이오(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":694,"b":"비급여","t":"비만치료제","c":"649104690","n":"제니로우캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"한국휴텍스제약(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":695,"b":"비급여","t":"비만치료제","c":"669907830","n":"제로비캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"대한뉴팜(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":696,"b":"비급여","t":"비만치료제","c":"622803100","n":"제로팻캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"(주)마더스제약","gc":"563501ACH","g":"563501ACH","r":""},{"id":697,"b":"비급여","t":"비만치료제","c":"643504330","n":"리피다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"한미약품(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":698,"b":"비급여","t":"비만치료제","c":"690301910","n":"올리시스캡슐60mg(오르리스타트)_(60mg/1캡슐)","m":"(주)라이트팜텍","gc":"563501ACH","g":"563501ACH","r":""},{"id":699,"b":"비급여","t":"비만치료제","c":"628902250","n":"오르리캡슐60밀리그램(오르리스타트)_(60mg/1정)","m":"㈜이든파마","gc":"563501ACH","g":"563501ACH","r":""},{"id":700,"b":"비급여","t":"비만치료제","c":"055102520","n":"리피스림캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"코스맥스파마(주)","gc":"563501ACH","g":"563501ACH","r":""},{"id":701,"b":"비급여","t":"비만치료제","c":"073200400","n":"리피스림캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"주식회사 노바엠헬스케어","gc":"563501ACH","g":"563501ACH","r":""},{"id":702,"b":"비급여","t":"비만치료제","c":"698001760","n":"마이다운캡슐60밀리그램(오르리스타트)_(60mg/1캡슐)","m":"(주)제뉴파마","gc":"563501ACH","g":"563501ACH","r":""},{"id":703,"b":"비급여","t":"비만치료제","c":"662601280","n":"제로원정60밀리그램(오르리스타트)_(60mg/1정)","m":"원광제약(주)","gc":"563501ATB","g":"563501ATB","r":""},{"id":704,"b":"비급여","t":"비만치료제","c":"648604470","n":"올리원정60밀리그램(오르리스타트)_(60mg/1정)","m":"(주)씨엠지제약","gc":"563501ATB","g":"563501ATB","r":""},{"id":705,"b":"비급여","t":"비만치료제","c":"669908320","n":"제로비정60밀리그램(오르리스타트)_(60mg/1정)","m":"대한뉴팜(주)","gc":"563501ATB","g":"563501ATB","r":""},{"id":706,"b":"비급여","t":"비만치료제","c":"645605760","n":"올리스탯정60밀리그램(오르리스타트)_(60mg/1정)","m":"대화제약(주)","gc":"563501ATB","g":"563501ATB","r":""},{"id":707,"b":"비급여","t":"비만치료제","c":"657807970","n":"라이트슬림정60밀리그램(오르리스타트)_(60mg/1정)","m":"하나제약(주)","gc":"563501ATB","g":"563501ATB","r":""},{"id":708,"b":"비급여","t":"비만치료제","c":"622805070","n":"제로팻정60밀리그램(오르리스타트)_(60mg/1정)","m":"(주)마더스제약","gc":"563501ATB","g":"563501ATB","r":""},{"id":709,"b":"비급여","t":"비만치료제","c":"670606640","n":"올리다운캡슐(오르리스타트)_(0.12g/1캡슐)","m":"(주)휴온스","gc":"563502ACH","g":"563502ACH","r":""},{"id":710,"b":"비급여","t":"비만치료제","c":"671705330","n":"제로다운캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"주식회사제뉴원사이언스","gc":"563502ACH","g":"563502ACH","r":""},{"id":711,"b":"비급여","t":"비만치료제","c":"648603990","n":"올라이트캡슐120mg(오르리스타트)_(0.12g/1캡슐)","m":"(주)씨엠지제약","gc":"563502ACH","g":"563502ACH","r":""},{"id":712,"b":"비급여","t":"비만치료제","c":"694002730","n":"리피컷캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"대웅바이오(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":713,"b":"비급여","t":"비만치료제","c":"654702110","n":"올리팻캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"케이엠에스제약(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":714,"b":"비급여","t":"비만치료제","c":"650205370","n":"리피제로캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"안국약품(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":715,"b":"비급여","t":"비만치료제","c":"628801670","n":"올다운캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"(주)휴비스트제약","gc":"563502ACH","g":"563502ACH","r":""},{"id":716,"b":"비급여","t":"비만치료제","c":"649104700","n":"제니로우캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"한국휴텍스제약(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":717,"b":"비급여","t":"비만치료제","c":"669907840","n":"제로비캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"대한뉴팜(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":718,"b":"비급여","t":"비만치료제","c":"644103330","n":"제이다운캡슐120밀리그램(오르리스타트)_(120mg/1캡슐)","m":"제이더블유신약(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":719,"b":"비급여","t":"비만치료제","c":"653404570","n":"리피엑스캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"동국제약(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":720,"b":"비급여","t":"비만치료제","c":"643504700","n":"리피다운캡슐120밀리그람(오르리스타트)_(0.12g/1캡슐)","m":"한미약품(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":721,"b":"비급여","t":"비만치료제","c":"643307660","n":"제니칼캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"(주)종근당","gc":"563502ACH","g":"563502ACH","r":""},{"id":722,"b":"비급여","t":"비만치료제","c":"652604090","n":"올리엣캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"알보젠코리아(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":723,"b":"비급여","t":"비만치료제","c":"622802820","n":"제로팻캡슐(오르리스타트)_(0.12g/1캡슐)","m":"(주)마더스제약","gc":"563502ACH","g":"563502ACH","r":""},{"id":724,"b":"비급여","t":"비만치료제","c":"690301920","n":"올리시스캡슐120mg(오르리스타트)_(0.12g/1캡슐)","m":"(주)라이트팜텍","gc":"563502ACH","g":"563502ACH","r":""},{"id":725,"b":"비급여","t":"비만치료제","c":"628902260","n":"오르리캡슐120밀리그램(오르리스타트)_(0.12g/1정)","m":"㈜이든파마","gc":"563502ACH","g":"563502ACH","r":""},{"id":726,"b":"비급여","t":"비만치료제","c":"055102500","n":"리피스림캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"코스맥스파마(주)","gc":"563502ACH","g":"563502ACH","r":""},{"id":727,"b":"비급여","t":"비만치료제","c":"073200410","n":"리피스림캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"주식회사 노바엠헬스케어","gc":"563502ACH","g":"563502ACH","r":""},{"id":728,"b":"비급여","t":"비만치료제","c":"698000050","n":"마이다운캡슐120밀리그램(오르리스타트)_(0.12g/1캡슐)","m":"(주)제뉴파마","gc":"563502ACH","g":"563502ACH","r":""},{"id":729,"b":"비급여","t":"비만치료제","c":"622804910","n":"제로팻정120밀리그램(오르리스타트)_(0.12g/1정)","m":"(주)마더스제약","gc":"563502ATB","g":"563502ATB","r":""},{"id":730,"b":"비급여","t":"비만치료제","c":"645605750","n":"올리스탯정120밀리그램(오르리스타트)_(0.12g/1정)","m":"대화제약(주)","gc":"563502ATB","g":"563502ATB","r":""},{"id":731,"b":"비급여","t":"비만치료제","c":"657807810","n":"라이트슬림정120밀리그램(오르리스타트)_(0.12g/1정)","m":"하나제약(주)","gc":"563502ATB","g":"563502ATB","r":""},{"id":732,"b":"비급여","t":"비만치료제","c":"648604460","n":"올리원정120밀리그램(오르리스타트)_(0.12g/1정)","m":"(주)씨엠지제약","gc":"563502ATB","g":"563502ATB","r":""},{"id":733,"b":"비급여","t":"비만치료제","c":"662601270","n":"제로원정120밀리그램(오르리스타트)_(0.12g/1정)","m":"원광제약(주)","gc":"563502ATB","g":"563502ATB","r":""},{"id":734,"b":"비급여","t":"비만치료제","c":"669908210","n":"제로비정120밀리그램(오르리스타트)_(0.12g/1정)","m":"대한뉴팜(주)","gc":"563502ATB","g":"563502ATB","r":""},{"id":735,"b":"비급여","t":"비만치료제","c":"654400571","n":"삭센다펜주6밀리그램/밀리리터(리라글루티드)_(18mg/3mL)","m":"노보노디스크제약(주)","gc":"612230BIJ","g":"612230BIJ","r":""},{"id":736,"b":"비급여","t":"비만치료제","c":"641806060","n":"콘트라브서방정_(1정)","m":"광동제약(주)","gc":"651600ATR","g":"651600ATR","r":""},{"id":737,"b":"비급여","t":"비만치료제","c":"654400661","n":"위고비프리필드펜0.25(세마글루티드)_(1mg/1펜)","m":"노보노디스크제약(주)","gc":"708607BIJ","g":"708607BIJ","r":""},{"id":738,"b":"비급여","t":"비만치료제","c":"654400671","n":"위고비프리필드펜0.5(세마글루티드)_(2mg/1펜)","m":"노보노디스크제약(주)","gc":"708608BIJ","g":"708608BIJ","r":""},{"id":739,"b":"비급여","t":"비만치료제","c":"654400681","n":"위고비프리필드펜1.0(세마글루티드)_(4mg/1펜)","m":"노보노디스크제약(주)","gc":"708609BIJ","g":"708609BIJ","r":""},{"id":740,"b":"비급여","t":"비만치료제","c":"654400701","n":"위고비프리필드펜1.7(세마글루티드)_(6.8mg/1펜)","m":"노보노디스크제약(주)","gc":"708610BIJ","g":"708610BIJ","r":""},{"id":741,"b":"비급여","t":"비만치료제","c":"654400691","n":"위고비프리필드펜2.4(세마글루티드)_(9.6mg/1펜)","m":"노보노디스크제약(주)","gc":"708611BIJ","g":"708611BIJ","r":""},{"id":742,"b":"비급여","t":"비만치료제","c":"643509151","n":"에페오토인젝터주2밀리그램(에페글레나타이드)_(2mg/0.5mL)","m":"한미약품(주)","gc":"760001BIJ","g":"760001BIJ","r":""},{"id":743,"b":"비급여","t":"비만치료제","c":"643509161","n":"에페오토인젝터주4밀리그램(에페글레나타이드)_(4mg/0.5mL)","m":"한미약품(주)","gc":"760002BIJ","g":"760002BIJ","r":""},{"id":744,"b":"비급여","t":"비만치료제","c":"643509171","n":"에페오토인젝터주6밀리그램(에페글레나타이드)_(6mg/0.5mL)","m":"한미약품(주)","gc":"760003BIJ","g":"760003BIJ","r":""},{"id":745,"b":"비급여","t":"비만치료제","c":"643509181","n":"에페오토인젝터주8밀리그램(에페글레나타이드)_(8mg/0.5mL)","m":"한미약품(주)","gc":"760004BIJ","g":"760004BIJ","r":""},{"id":746,"b":"비급여","t":"비만치료제","c":"643509191","n":"에페오토인젝터주10밀리그램(에페글레나타이드)_(10mg/0.5mL)","m":"한미약품(주)","gc":"760005BIJ","g":"760005BIJ","r":""},{"id":747,"b":"비급여","t":"비만치료제","c":"670801331","n":"마운자로프리필드펜주2.5밀리그램/0.5밀리리터(터제파타이드)_(2.5mg/0.5mL)","m":"한국릴리(유)","gc":"738301BIJ","g":"738301BIJ","r":""},{"id":748,"b":"비급여","t":"비만치료제","c":"670801321","n":"마운자로프리필드펜주5밀리그램/0.5밀리리터(터제파타이드)_(5mg/0.5mL)","m":"한국릴리(유)","gc":"738302BIJ","g":"738302BIJ","r":""},{"id":749,"b":"비급여","t":"비만치료제","c":"670801311","n":"마운자로프리필드펜주7.5밀리그램/0.5밀리리터(터제파타이드)_(7.5mg/0.5mL)","m":"한국릴리(유)","gc":"738303BIJ","g":"738303BIJ","r":""},{"id":750,"b":"비급여","t":"비만치료제","c":"670801351","n":"마운자로프리필드펜주10밀리그램/0.5밀리리터(터제파타이드)_(10mg/0.5mL)","m":"한국릴리(유)","gc":"738304BIJ","g":"738304BIJ","r":""},{"id":751,"b":"비급여","t":"비만치료제","c":"670801341","n":"마운자로프리필드펜주12.5밀리그램/0.5밀리리터(터제파타이드)_(12.5mg/0.5mL)","m":"한국릴리(유)","gc":"738305BIJ","g":"738305BIJ","r":""},{"id":752,"b":"비급여","t":"비만치료제","c":"670801301","n":"마운자로프리필드펜주15밀리그램/0.5밀리리터(터제파타이드)_(15mg/0.5mL)","m":"한국릴리(유)","gc":"738306BIJ","g":"738306BIJ","r":""}];
+
+    // Korean Chosung utility
+    const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getChosung(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          out += CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+        } else {
+          out += str[i];
+        }
+      }
+      return out;
+    }
+    function isChosungOnly(token) {
+      return /^[ㄱ-ㅎ]+$/.test(token);
+    }
+
+    // Pre-index records for instant search
+    const DATA = RAW_DATA.map(d => {
+      const searchStr = `${d.n} ${d.g} ${d.c} ${d.gc} ${d.m} ${d.t} ${d.b}`.toLowerCase();
+      const chosungStr = getChosung(`${d.n} ${d.m}`).toLowerCase();
+      return { ...d, _s: searchStr, _ch: chosungStr };
+    });
+
+    // State
+    const state = {
+      query: '',
+      benefit: 'ALL',
+      category: 'ALL',
+      sortKey: 'n',
+      sortDir: 'asc',
+      page: 1,
+      pageSize: 50,
+      filtered: []
+    };
+
+    // Elements
+    const $ = id => document.getElementById(id);
+    const searchInput = $('searchInput');
+    const searchClear = $('searchClear');
+    const tableBody = $('tableBody');
+    const emptyState = $('emptyState');
+    const pagination = $('pagination');
+    const resultSummary = $('resultSummary');
+    const pageSizeSelect = $('pageSizeSelect');
+    const modalBackdrop = $('modalBackdrop');
+    const toastEl = $('toast');
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, tokens) {
+      const safe = escapeHtml(text);
+      const validTokens = tokens.filter(t => t && !isChosungOnly(t));
+      if (!validTokens.length) return safe;
+      const pattern = validTokens.map(escapeRegExp).join('|');
+      const regex = new RegExp(`(${pattern})`, 'gi');
+      return safe.replace(regex, '<mark>$1</mark>');
+    }
+
+    function getCategoryBadge(cat) {
+      const map = {
+        '마약류의약품': 'badge-narcotic',
+        '오남용우려의약품': 'badge-abuse',
+        '비만치료제': 'badge-obesity',
+        '사후피임약': 'badge-ec'
+      };
+      return `<span class="badge ${map[cat] || 'badge-uncovered'}">${escapeHtml(cat)}</span>`;
+    }
+
+    function getBenefitBadge(b) {
+      const cls = b === '급여' ? 'badge-covered' : 'badge-uncovered';
+      return `<span class="badge ${cls}">${escapeHtml(b)}</span>`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+
+    function copyText(text, label) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} 복사됨: ${text}`));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`${label} 복사됨: ${text}`);
+      }
+    }
+
+    // Matching logic
+    function matchesTokens(item, tokens) {
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (isChosungOnly(t)) {
+          if (!item._ch.includes(t) && !item._s.includes(t)) return false;
+        } else {
+          if (!item._s.includes(t)) return false;
+        }
+      }
+      return true;
+    }
+
+    // Initialize static counts
+    function initStats() {
+      $('hdrTotal').textContent = DATA.length.toLocaleString();
+      if (typeof SITE_META !== 'undefined') {
+        $('hdrVersion').textContent = SITE_META.version_label || '최신 기준';
+        $('hdrSub').textContent = `${SITE_META.post_title || ''} · 최종 확인: ${SITE_META.checked_at || ''}`;
+        if (SITE_META.source_url) $('btnHiraLink').href = SITE_META.source_url;
+        const emptyMeta = $('emptyMetaText');
+        if (emptyMeta) emptyMeta.textContent = `${SITE_META.version_label || '최신 기준'} ${DATA.length.toLocaleString()}품목`;
+        const footerMeta = $('footerMeta');
+        if (footerMeta) {
+          footerMeta.innerHTML = `※ 출처: 심평원 요양기관업무포털 (<code>${escapeHtml(SITE_META.original_filename || '')}</code>) · 데이터 갱신: ${escapeHtml(SITE_META.updated_at || '')}`;
+        }
+      }
+
+      $('cntAll').textContent = DATA.length.toLocaleString();
+      $('cntNarcotic').textContent = DATA.filter(d => d.t === '마약류의약품').length.toLocaleString();
+      $('cntAbuse').textContent = DATA.filter(d => d.t === '오남용우려의약품').length.toLocaleString();
+      $('cntObesity').textContent = DATA.filter(d => d.t === '비만치료제').length.toLocaleString();
+      $('cntEc').textContent = DATA.filter(d => d.t === '사후피임약').length.toLocaleString();
+      $('cntCov').textContent = DATA.filter(d => d.b === '급여').length.toLocaleString();
+      $('cntUncov').textContent = DATA.filter(d => d.b === '비급여').length.toLocaleString();
+    }
+
+    // Filter, Sort, Render
+    function applyFilters(resetPage = true) {
+      if (resetPage) state.page = 1;
+      const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+      let list = DATA.filter(item => {
+        if (state.benefit !== 'ALL' && item.b !== state.benefit) return false;
+        if (state.category !== 'ALL' && item.t !== state.category) return false;
+        if (tokens.length && !matchesTokens(item, tokens)) return false;
+        return true;
+      });
+
+      const key = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        const va = (a[key] || '').toString();
+        const vb = (b[key] || '').toString();
+        return va.localeCompare(vb, 'ko') * dir;
+      });
+
+      state.filtered = list;
+      $('cntFiltered').textContent = list.length.toLocaleString();
+      renderTable(tokens);
+      renderPagination();
+      updateSortIndicators();
+    }
+
+    function renderTable(tokens) {
+      const total = state.filtered.length;
+      const start = (state.page - 1) * state.pageSize;
+      const end = Math.min(start + state.pageSize, total);
+      const slice = state.filtered.slice(start, end);
+
+      const filterDesc = [];
+      if (state.benefit !== 'ALL') filterDesc.push(state.benefit);
+      if (state.category !== 'ALL') filterDesc.push(state.category);
+      if (state.query.trim()) filterDesc.push(`"${escapeHtml(state.query.trim())}"`);
+
+      if (filterDesc.length) {
+        resultSummary.innerHTML = `${filterDesc.join(' · ')} 검색 결과 <strong>${total.toLocaleString()}</strong>건` +
+          (total > 0 ? ` <span style="font-weight:500;color:var(--text-muted);font-size:12.5px;">(${start + 1}~${end}번 표시)</span>` : '');
+      } else {
+        resultSummary.innerHTML = `전체 처방금지 의약품 <strong>${total.toLocaleString()}</strong>건` +
+          (total > 0 ? ` <span style="font-weight:500;color:var(--text-muted);font-size:12.5px;">(${start + 1}~${end}번 표시)</span>` : '');
+      }
+
+      if (total === 0) {
+        tableBody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      const rowsHtml = slice.map(d => `
+        <tr data-id="${d.id}">
+          <td>${getBenefitBadge(d.b)}</td>
+          <td>${getCategoryBadge(d.t)}</td>
+          <td>
+            <span class="code-cell">
+              <span>${highlightText(d.c, tokens)}</span>
+              <button type="button" class="copy-btn" data-copy="${escapeHtml(d.c)}" data-label="약품코드" title="약품코드 복사">📋</button>
+            </span>
+          </td>
+          <td><div class="drug-name">${highlightText(d.n, tokens)}</div></td>
+          <td style="color:var(--text-secondary); font-size:13px;">${highlightText(d.m, tokens)}</td>
+          <td>
+            <span class="code-cell">
+              <span>${highlightText(d.gc, tokens)}</span>
+              <button type="button" class="copy-btn" data-copy="${escapeHtml(d.gc)}" data-label="일반명코드" title="일반명코드 복사">📋</button>
+            </span>
+          </td>
+          <td><div class="drug-generic">${highlightText(d.g, tokens)}</div></td>
+        </tr>
+      `).join('');
+
+      tableBody.innerHTML = rowsHtml;
+    }
+
+    function renderPagination() {
+      const total = state.filtered.length;
+      const totalPages = Math.ceil(total / state.pageSize);
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+
+      const cur = state.page;
+      let html = `<button class="page-btn" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''}>이전</button>`;
+
+      const maxButtons = 7;
+      let startP = Math.max(1, cur - Math.floor(maxButtons / 2));
+      let endP = Math.min(totalPages, startP + maxButtons - 1);
+      if (endP - startP < maxButtons - 1) startP = Math.max(1, endP - maxButtons + 1);
+
+      if (startP > 1) {
+        html += `<button class="page-btn" data-page="1">1</button>`;
+        if (startP > 2) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+      }
+      for (let p = startP; p <= endP; p++) {
+        html += `<button class="page-btn ${p === cur ? 'active' : ''}" data-page="${p}">${p}</button>`;
+      }
+      if (endP < totalPages) {
+        if (endP < totalPages - 1) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+        html += `<button class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+      }
+      html += `<button class="page-btn" data-page="${cur + 1}" ${cur === totalPages ? 'disabled' : ''}>다음</button>`;
+      pagination.innerHTML = html;
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll('thead th[data-sort]').forEach(th => {
+        const key = th.dataset.sort;
+        const ind = th.querySelector('.sort-ind');
+        if (key === state.sortKey) {
+          th.classList.add('sorted');
+          ind.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          th.classList.remove('sorted');
+          ind.textContent = '↕';
+        }
+      });
+    }
+
+    // Modal
+    function openModal(id) {
+      const item = DATA.find(d => d.id === id);
+      if (!item) return;
+
+      $('modalBadges').innerHTML = `${getBenefitBadge(item.b)} ${getCategoryBadge(item.t)} <span class="badge badge-narcotic">비대면 처방금지</span>`;
+      $('modalTitle').textContent = item.n;
+
+      $('modalDetails').innerHTML = `
+        <div class="detail-item">
+          <div class="detail-label">약품코드</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.c)}</span>
+            <button type="button" class="btn btn-sm" onclick="copyText('${escapeHtml(item.c)}', '약품코드')">복사</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">일반명코드</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.gc)}</span>
+            <button type="button" class="btn btn-sm" onclick="copyText('${escapeHtml(item.gc)}', '일반명코드')">복사</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">업체명</div>
+          <div class="detail-value">${escapeHtml(item.m)}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">급여 / 약품구분</div>
+          <div class="detail-value">${escapeHtml(item.b)} · ${escapeHtml(item.t)}</div>
+        </div>
+        <div class="detail-item full">
+          <div class="detail-label">일반명 (성분명)</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.g)}</span>
+            <button type="button" class="btn btn-sm" onclick="searchByGeneric('${escapeHtml(item.g)}')">이 성분 전체 검색</button>
+          </div>
+        </div>
+      `;
+
+      const related = DATA.filter(d => (item.gc && d.gc === item.gc) || (item.g && d.g.toLowerCase() === item.g.toLowerCase()));
+      $('relatedTitle').textContent = `동일 성분/일반명코드 처방금지 품목 (${related.length}건)`;
+      $('relatedList').innerHTML = related.map(r => `
+        <div class="related-item ${r.id === item.id ? 'current' : ''}" onclick="openModal(${r.id})">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(r.n)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(r.m)} · <code>${escapeHtml(r.c)}</code></div>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            ${getBenefitBadge(r.b)}
+          </div>
+        </div>
+      `).join('');
+
+      modalBackdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+    }
+
+    window.searchByGeneric = function(g) {
+      closeModal();
+      setMode('single');
+      state.benefit = 'ALL';
+      state.category = 'ALL';
+      updateFilterUI();
+      searchInput.value = g;
+      state.query = g;
+      searchClear.classList.toggle('visible', !!g);
+      applyFilters(true);
+    };
+    window.openModal = openModal;
+    window.copyText = copyText;
+
+    function updateFilterUI() {
+      document.querySelectorAll('.benefit-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.benefit === state.benefit);
+      });
+      document.querySelectorAll('.stat-card[data-cat]').forEach(c => {
+        if (c.dataset.cat === 'RESET') return;
+        c.classList.toggle('active', c.dataset.cat === state.category);
+      });
+    }
+
+    // Mode Switching
+    function setMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        const isAct = t.dataset.mode === mode;
+        t.classList.toggle('active', isAct);
+        t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      $('singlePanel').classList.toggle('hidden', mode !== 'single');
+      $('batchPanel').classList.toggle('active', mode === 'batch');
+    }
+
+    // Batch Check
+    function runBatchCheck() {
+      const raw = $('batchInput').value;
+      const lines = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('조회할 약품명이나 약품코드를 입력해 주세요.');
+        return;
+      }
+
+      let hitCount = 0;
+      let safeCount = 0;
+
+      const rows = lines.map(line => {
+        const tokens = line.toLowerCase().split(/\s+/).filter(Boolean);
+        const matches = DATA.filter(item => matchesTokens(item, tokens));
+        if (matches.length > 0) {
+          hitCount++;
+          const preview = matches.slice(0, 6).map(m => `
+            <div style="margin-bottom:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${getBenefitBadge(m.b)}
+              ${getCategoryBadge(m.t)}
+              <a href="javascript:void(0)" onclick="openModal(${m.id})" style="color:var(--text); font-weight:700; text-decoration:underline;">${escapeHtml(m.n)}</a>
+              <span style="font-size:12px; color:var(--text-muted);">(${escapeHtml(m.m)} · ${escapeHtml(m.c)})</span>
+            </div>
+          `).join('');
+          const more = matches.length > 6
+            ? `<div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:4px;">외 ${matches.length - 6}건 더 있음</div>`
+            : '';
+          return `
+            <tr style="cursor:default;">
+              <td style="font-weight:700;">${escapeHtml(line)}</td>
+              <td><span class="badge badge-narcotic">🚫 처방금지 (${matches.length}건)</span></td>
+              <td>${preview}${more}</td>
+            </tr>
+          `;
+        } else {
+          safeCount++;
+          return `
+            <tr style="cursor:default;">
+              <td style="font-weight:700;">${escapeHtml(line)}</td>
+              <td><span class="badge" style="background:var(--primary-soft); color:var(--primary-soft-text);">✅ 목록 미해당</span></td>
+              <td style="color:var(--text-muted); font-size:13px;">일치하는 처방금지 의약품 없음</td>
+            </tr>
+          `;
+        }
+      }).join('');
+
+      $('batchSummary').innerHTML = `
+        <div class="batch-pill">총 조회: ${lines.length}건</div>
+        <div class="batch-pill hit">🚫 처방금지 해당: ${hitCount}건</div>
+        <div class="batch-pill safe">✅ 목록 미해당: ${safeCount}건</div>
+      `;
+      $('batchBody').innerHTML = rows;
+      $('batchResultsWrap').style.display = 'block';
+    }
+
+    // Export CSV
+    function exportCsv() {
+      const headers = ['급여구분', '약품구분', '약품코드', '약품명', '업체명', '일반명코드', '일반명', '비고'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(esc).join(',')];
+      state.filtered.forEach(d => {
+        lines.push([d.b, d.t, d.c, d.n, d.m, d.gc, d.g, d.r].map(esc).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `비대면_처방금지_의약품_검색결과_${state.filtered.length}건.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`CSV 저장 완료 (${state.filtered.length}건)`);
+    }
+
+    // Theme
+    function initTheme() {
+      const saved = localStorage.getItem('telemed_theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        $('btnTheme').textContent = '☀ 라이트모드';
+      }
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', e => {
+      state.query = e.target.value;
+      searchClear.classList.toggle('visible', !!state.query);
+      applyFilters(true);
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.query = '';
+      searchClear.classList.remove('visible');
+      applyFilters(true);
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('.benefit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.benefit = btn.dataset.benefit;
+        updateFilterUI();
+        applyFilters(true);
+      });
+    });
+
+    document.querySelectorAll('.stat-card[data-cat]').forEach(card => {
+      card.addEventListener('click', () => {
+        const cat = card.dataset.cat;
+        if (cat === 'RESET') {
+          state.query = '';
+          state.benefit = 'ALL';
+          state.category = 'ALL';
+          searchInput.value = '';
+          searchClear.classList.remove('visible');
+        } else {
+          state.category = (state.category === cat && cat !== 'ALL') ? 'ALL' : cat;
+        }
+        updateFilterUI();
+        applyFilters(true);
+      });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const q = chip.dataset.q;
+        searchInput.value = q;
+        state.query = q;
+        searchClear.classList.add('visible');
+        applyFilters(true);
+        searchInput.focus();
+      });
+    });
+
+    document.querySelectorAll('thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = 'asc';
+        }
+        applyFilters(false);
+      });
+    });
+
+    pageSizeSelect.addEventListener('change', e => {
+      state.pageSize = parseInt(e.target.value, 10) || 50;
+      applyFilters(true);
+    });
+
+    pagination.addEventListener('click', e => {
+      const btn = e.target.closest('.page-btn');
+      if (!btn || btn.disabled) return;
+      const p = parseInt(btn.dataset.page, 10);
+      if (p) {
+        state.page = p;
+        const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        renderTable(tokens);
+        renderPagination();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    tableBody.addEventListener('click', e => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy, copyBtn.dataset.label);
+        return;
+      }
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) openModal(parseInt(tr.dataset.id, 10));
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => setMode(tab.dataset.mode));
+    });
+
+    $('btnBatchRun').addEventListener('click', runBatchCheck);
+    $('btnBatchClear').addEventListener('click', () => {
+      $('batchInput').value = '';
+      $('batchResultsWrap').style.display = 'none';
+    });
+    $('btnBatchSample').addEventListener('click', () => {
+      $('batchInput').value = '자나팜정0.25\n652100200\n타이레놀\n위고비\n스틸녹스\n노레보원';
+      runBatchCheck();
+    });
+
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnPrint').addEventListener('click', () => window.print());
+    $('btnTheme').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('telemed_theme', 'light');
+        $('btnTheme').textContent = '🌙 다크모드';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('telemed_theme', 'dark');
+        $('btnTheme').textContent = '☀ 라이트모드';
+      }
+    });
+
+    $('modalClose').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (modalBackdrop.classList.contains('open')) {
+          closeModal();
+        } else if (document.activeElement === searchInput && searchInput.value) {
+          searchInput.value = '';
+          state.query = '';
+          searchClear.classList.remove('visible');
+          applyFilters(true);
+        }
+      } else if ((e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        setMode('single');
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+
+    // Boot
+    initTheme();
+    initStats();
+    applyFilters(true);
+  </script>
+</body>
+</html>

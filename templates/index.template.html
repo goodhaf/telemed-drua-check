@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비대면 진료 처방금지 의약품 검색기 (__VERSION_LABEL__)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-soft-text: #0f766e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #b91c1c;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --warn-text: #b45309;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --purple-text: #6d28d9;
+      --pink: #db2777;
+      --pink-soft: #fce7f3;
+      --pink-text: #be185d;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --blue-text: #1d4ed8;
+      --mark-bg: #fef08a;
+      --mark-text: #0f172a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --primary-soft-text: #5eead4;
+      --danger-soft: rgba(220, 38, 38, 0.22);
+      --danger-text: #fca5a5;
+      --warn-soft: rgba(217, 119, 6, 0.22);
+      --warn-text: #fcd34d;
+      --purple-soft: rgba(124, 58, 237, 0.24);
+      --purple-text: #c4b5fd;
+      --pink-soft: rgba(219, 39, 119, 0.24);
+      --pink-text: #f9a8d4;
+      --blue-soft: rgba(37, 99, 235, 0.24);
+      --blue-text: #93c5fd;
+      --mark-bg: #eab308;
+      --mark-text: #0f172a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .version-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      letter-spacing: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .mode-tab {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-tab:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Search & Filter Panel */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 90px 13px 42px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-kbd {
+      position: absolute;
+      right: 42px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .search-clear.visible { display: flex; }
+    .search-clear:hover { background: var(--danger); color: #fff; }
+
+    .benefit-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .benefit-btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .benefit-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .quick-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quick-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .search-tips {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Result Header Bar */
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .result-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .result-count strong {
+      color: var(--danger);
+      font-size: 16px;
+    }
+    .result-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-sort {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover {
+      color: var(--primary);
+    }
+    thead th .sort-ind {
+      margin-left: 4px;
+      opacity: 0.45;
+      font-size: 11px;
+    }
+    thead th.sorted .sort-ind {
+      opacity: 1;
+      color: var(--primary);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover {
+      background: var(--surface-2);
+    }
+    tbody td {
+      padding: 11px 14px;
+      vertical-align: middle;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-narcotic { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-abuse { background: var(--warn-soft); color: var(--warn-text); }
+    .badge-obesity { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-ec { background: var(--pink-soft); color: var(--pink-text); }
+    .badge-covered { background: var(--blue-soft); color: var(--blue-text); }
+    .badge-uncovered { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    .drug-name {
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+    .drug-generic {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+    .code-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    .copy-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      opacity: 1;
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 56px 20px;
+      text-align: center;
+    }
+    .empty-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+    .empty-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .empty-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Batch Check Panel */
+    .batch-panel {
+      display: none;
+    }
+    .batch-panel.active {
+      display: block;
+    }
+    .single-panel.hidden {
+      display: none;
+    }
+    .batch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .batch-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    .batch-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .batch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .batch-summary {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .batch-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .batch-pill.hit {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger-text);
+    }
+    .batch-pill.safe {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary-soft-text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .modal-close {
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--danger-soft); color: var(--danger-text); }
+    .modal-body {
+      padding: 20px 22px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .detail-item.full { grid-column: 1 / -1; }
+    .detail-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .detail-value {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .related-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .related-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .related-item:hover {
+      border-color: var(--primary);
+    }
+    .related-item.current {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1320px;
+      margin: 24px auto 40px;
+      padding: 0 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .search-kbd { display: none; }
+      .search-input { padding-right: 42px; }
+      .brand h1 { font-size: 16px; }
+    }
+
+    @media print {
+      .header-actions, .mode-tabs, .search-panel, .result-actions, .pagination, .copy-btn {
+        display: none !important;
+      }
+      .header { position: static; box-shadow: none; }
+      .table-wrap { border: none; box-shadow: none; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" title="처방금지">Rx</div>
+        <div>
+          <h1>
+            비대면 진료 처방금지 의약품 검색기
+            <span class="version-badge"><span id="hdrVersion">__VERSION_LABEL__</span> · 총 <span id="hdrTotal">0</span>품목</span>
+          </h1>
+          <div class="brand-sub" id="hdrSub">심평원 요양기관업무포털 비대면진료 처방금지 의약품 (급여 + 비급여 통합)</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="btnHiraLink" href="https://biz.hira.or.kr/indexS.ndo?PROGRAM_ID=MP00001801" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" title="심평원 비대면진료 처방금지 의약품 게시판 열기">🔗 심평원 공지</a>
+        <button class="btn" id="btnExportCsv" title="현재 필터링된 결과를 CSV로 저장">⬇ CSV 저장</button>
+        <button class="btn" id="btnPrint" title="현재 목록 인쇄">🖨 인쇄</button>
+        <button class="btn" id="btnTheme" title="다크/라이트 모드 전환">🌙 다크모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Mode Tabs -->
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="single" role="tab" aria-selected="true">🔍 통합 의약품 검색</button>
+      <button class="mode-tab" data-mode="batch" role="tab" aria-selected="false">📋 다중 품목 일괄 조회</button>
+    </div>
+
+    <!-- Single Search Mode -->
+    <section id="singlePanel" class="single-panel">
+      <!-- Category Summary Cards -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card active" data-cat="ALL">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--primary)"></span>전체 품목</div>
+          <div class="stat-value" id="cntAll">0</div>
+          <div class="stat-sub">급여 + 비급여 전체</div>
+        </div>
+        <div class="stat-card" data-cat="마약류의약품">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--danger)"></span>마약류의약품</div>
+          <div class="stat-value" id="cntNarcotic">0</div>
+          <div class="stat-sub">마약·향정신성의약품</div>
+        </div>
+        <div class="stat-card" data-cat="오남용우려의약품">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--warn)"></span>오남용우려의약품</div>
+          <div class="stat-value" id="cntAbuse">0</div>
+          <div class="stat-sub">발기부전·이뇨제 등</div>
+        </div>
+        <div class="stat-card" data-cat="비만치료제">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--purple)"></span>비만치료제</div>
+          <div class="stat-value" id="cntObesity">0</div>
+          <div class="stat-sub">오르리스타트·GLP-1 등</div>
+        </div>
+        <div class="stat-card" data-cat="사후피임약">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--pink)"></span>사후피임약</div>
+          <div class="stat-value" id="cntEc">0</div>
+          <div class="stat-sub">응급피임약</div>
+        </div>
+        <div class="stat-card" data-cat="RESET" style="background: var(--surface-2);">
+          <div class="stat-label"><span class="stat-dot" style="background: var(--blue)"></span>현재 검색 결과</div>
+          <div class="stat-value" id="cntFiltered" style="color: var(--primary)">0</div>
+          <div class="stat-sub" id="cntFilteredSub">필터 초기화하려면 클릭</div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Box -->
+      <div class="search-panel">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="약품명, 성분명(일반명), 약품코드, 일반명코드, 업체명 또는 초성(예: ㅈㄴㅍ, ㄹㅅㅅ) 입력..."
+              autocomplete="off"
+              autofocus
+            />
+            <span class="search-kbd">/</span>
+            <button type="button" id="searchClear" class="search-clear" title="검색어 지우기 (Esc)">×</button>
+          </div>
+          <div class="benefit-toggle" role="group" aria-label="급여 구분">
+            <button type="button" class="benefit-btn active" data-benefit="ALL">전체</button>
+            <button type="button" class="benefit-btn" data-benefit="급여">급여 (<span id="cntCov">0</span>)</button>
+            <button type="button" class="benefit-btn" data-benefit="비급여">비급여 (<span id="cntUncov">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="quick-tags">
+          <span class="quick-label">자주 찾는 성분:</span>
+          <button type="button" class="quick-chip" data-q="졸피뎀">졸피뎀</button>
+          <button type="button" class="quick-chip" data-q="알프라졸람">알프라졸람</button>
+          <button type="button" class="quick-chip" data-q="펜터민">펜터민</button>
+          <button type="button" class="quick-chip" data-q="푸로세미드">푸로세미드(라식스)</button>
+          <button type="button" class="quick-chip" data-q="타다라필">타다라필</button>
+          <button type="button" class="quick-chip" data-q="실데나필">실데나필</button>
+          <button type="button" class="quick-chip" data-q="semaglutide">세마글루티드(위고비)</button>
+          <button type="button" class="quick-chip" data-q="tirzepatide">티르제파티드(마운자로)</button>
+          <button type="button" class="quick-chip" data-q="오르리스타트">오르리스타트</button>
+          <button type="button" class="quick-chip" data-q="레보노르게스트렐">레보노르게스트렐</button>
+        </div>
+
+        <div class="search-tips">
+          <span>💡 <strong>공백으로 다중 조건 검색</strong> 가능 (예: <code>명인 알프라</code>, <code>furosemide 40</code>)</span>
+          <span>💡 <strong>한글 초성 검색</strong> 지원 (예: <code>ㅈㄴㅍ</code>, <code>ㄹㅅㅅ</code>, <code>ㅈㅍㄷ</code>)</span>
+          <span>💡 <strong>행 클릭</strong> 시 상세 정보 및 동일 성분 금지품목 보기</span>
+        </div>
+      </div>
+
+      <!-- Result Header -->
+      <div class="result-bar">
+        <div class="result-count" id="resultSummary">전체 <strong>0</strong>건 표시 중</div>
+        <div class="result-actions">
+          <select id="pageSizeSelect" class="select-sort" aria-label="페이지당 표시 개수">
+            <option value="50" selected>50건씩 보기</option>
+            <option value="100">100건씩 보기</option>
+            <option value="200">200건씩 보기</option>
+            <option value="9999">전체 보기</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="b" style="width:76px;">급여구분<span class="sort-ind">↕</span></th>
+                <th data-sort="t" style="width:130px;">약품구분<span class="sort-ind">↕</span></th>
+                <th data-sort="c" style="width:128px;">약품코드<span class="sort-ind">↕</span></th>
+                <th data-sort="n">약품명<span class="sort-ind">↕</span></th>
+                <th data-sort="m" style="width:140px;">업체명<span class="sort-ind">↕</span></th>
+                <th data-sort="gc" style="width:122px;">일반명코드<span class="sort-ind">↕</span></th>
+                <th data-sort="g" style="width:210px;">일반명(성분)<span class="sort-ind">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          <div class="empty-icon">✅</div>
+          <div class="empty-title">일치하는 비대면 처방금지 의약품이 없습니다</div>
+          <div class="empty-desc">
+            입력하신 검색어와 일치하는 품목이 본 목록(<span id="emptyMetaText">최신 기준</span>)에 없습니다.<br />
+            오타가 없는지 확인하시거나, 상품명 대신 <strong>영문 성분명(일반명)</strong> 또는 <strong>약품코드 9자리</strong>로 한 번 더 확인해 보세요.
+          </div>
+        </div>
+        <div id="pagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- Batch Check Mode -->
+    <section id="batchPanel" class="batch-panel">
+      <div class="batch-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:15px;">처방 의약품 일괄 조회</strong>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+              약품명, 성분명 또는 약품코드를 <strong>한 줄에 하나씩</strong>(또는 쉼표로 구분하여) 입력하면 비대면 처방금지 해당 여부를 한 번에 판별합니다.
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnBatchSample">샘플 입력</button>
+        </div>
+        <textarea id="batchInput" class="batch-textarea" placeholder="예시:&#10;자나팜정0.25&#10;652100200&#10;타이레놀&#10;위고비&#10;스틸녹스"></textarea>
+        <div class="batch-controls">
+          <div style="font-size:12.5px; color:var(--text-muted);">
+            * 부분 일치 및 초성 검색이 적용됩니다. 처방금지 목록에 없는 품목은 '미해당'으로 표시됩니다.
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" id="btnBatchClear">초기화</button>
+            <button type="button" class="btn btn-primary" id="btnBatchRun">일괄 조회 실행</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batchResultsWrap" style="display:none;">
+        <div class="batch-summary" id="batchSummary"></div>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:180px; cursor:default;">입력 키워드</th>
+                  <th style="width:120px; cursor:default;">판정 결과</th>
+                  <th style="cursor:default;">매칭된 비대면 처방금지 의약품</th>
+                </tr>
+              </thead>
+              <tbody id="batchBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div id="footerMeta">※ 본 도구는 심평원 요양기관업무포털 공식 배포 파일을 기반으로 자동 업데이트됩니다.</div>
+    <div>최종 처방 시 보건복지부·건강보험심사평가원 최신 고시 및 DUR 안내를 함께 확인하시기 바랍니다.</div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;"></div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="modalDetails"></div>
+        <h3 class="related-title" id="relatedTitle">동일 성분(일반명코드) 처방금지 품목</h3>
+        <div class="related-list" id="relatedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Embedded dataset from 게시_♠비대면진료 처방금지 의약품 품목리스트_ 2612.xlsx (급여 + 비급여)
+    const SITE_META = __SITE_META_JSON__;
+    const RAW_DATA = __DRUG_DATA_JSON__;
+
+    // Korean Chosung utility
+    const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getChosung(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          out += CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+        } else {
+          out += str[i];
+        }
+      }
+      return out;
+    }
+    function isChosungOnly(token) {
+      return /^[ㄱ-ㅎ]+$/.test(token);
+    }
+
+    // Pre-index records for instant search
+    const DATA = RAW_DATA.map(d => {
+      const searchStr = `${d.n} ${d.g} ${d.c} ${d.gc} ${d.m} ${d.t} ${d.b}`.toLowerCase();
+      const chosungStr = getChosung(`${d.n} ${d.m}`).toLowerCase();
+      return { ...d, _s: searchStr, _ch: chosungStr };
+    });
+
+    // State
+    const state = {
+      query: '',
+      benefit: 'ALL',
+      category: 'ALL',
+      sortKey: 'n',
+      sortDir: 'asc',
+      page: 1,
+      pageSize: 50,
+      filtered: []
+    };
+
+    // Elements
+    const $ = id => document.getElementById(id);
+    const searchInput = $('searchInput');
+    const searchClear = $('searchClear');
+    const tableBody = $('tableBody');
+    const emptyState = $('emptyState');
+    const pagination = $('pagination');
+    const resultSummary = $('resultSummary');
+    const pageSizeSelect = $('pageSizeSelect');
+    const modalBackdrop = $('modalBackdrop');
+    const toastEl = $('toast');
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, tokens) {
+      const safe = escapeHtml(text);
+      const validTokens = tokens.filter(t => t && !isChosungOnly(t));
+      if (!validTokens.length) return safe;
+      const pattern = validTokens.map(escapeRegExp).join('|');
+      const regex = new RegExp(`(${pattern})`, 'gi');
+      return safe.replace(regex, '<mark>$1</mark>');
+    }
+
+    function getCategoryBadge(cat) {
+      const map = {
+        '마약류의약품': 'badge-narcotic',
+        '오남용우려의약품': 'badge-abuse',
+        '비만치료제': 'badge-obesity',
+        '사후피임약': 'badge-ec'
+      };
+      return `<span class="badge ${map[cat] || 'badge-uncovered'}">${escapeHtml(cat)}</span>`;
+    }
+
+    function getBenefitBadge(b) {
+      const cls = b === '급여' ? 'badge-covered' : 'badge-uncovered';
+      return `<span class="badge ${cls}">${escapeHtml(b)}</span>`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+
+    function copyText(text, label) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} 복사됨: ${text}`));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`${label} 복사됨: ${text}`);
+      }
+    }
+
+    // Matching logic
+    function matchesTokens(item, tokens) {
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (isChosungOnly(t)) {
+          if (!item._ch.includes(t) && !item._s.includes(t)) return false;
+        } else {
+          if (!item._s.includes(t)) return false;
+        }
+      }
+      return true;
+    }
+
+    // Initialize static counts
+    function initStats() {
+      $('hdrTotal').textContent = DATA.length.toLocaleString();
+      if (typeof SITE_META !== 'undefined') {
+        $('hdrVersion').textContent = SITE_META.version_label || '최신 기준';
+        $('hdrSub').textContent = `${SITE_META.post_title || ''} · 최종 확인: ${SITE_META.checked_at || ''}`;
+        if (SITE_META.source_url) $('btnHiraLink').href = SITE_META.source_url;
+        const emptyMeta = $('emptyMetaText');
+        if (emptyMeta) emptyMeta.textContent = `${SITE_META.version_label || '최신 기준'} ${DATA.length.toLocaleString()}품목`;
+        const footerMeta = $('footerMeta');
+        if (footerMeta) {
+          footerMeta.innerHTML = `※ 출처: 심평원 요양기관업무포털 (<code>${escapeHtml(SITE_META.original_filename || '')}</code>) · 데이터 갱신: ${escapeHtml(SITE_META.updated_at || '')}`;
+        }
+      }
+
+      $('cntAll').textContent = DATA.length.toLocaleString();
+      $('cntNarcotic').textContent = DATA.filter(d => d.t === '마약류의약품').length.toLocaleString();
+      $('cntAbuse').textContent = DATA.filter(d => d.t === '오남용우려의약품').length.toLocaleString();
+      $('cntObesity').textContent = DATA.filter(d => d.t === '비만치료제').length.toLocaleString();
+      $('cntEc').textContent = DATA.filter(d => d.t === '사후피임약').length.toLocaleString();
+      $('cntCov').textContent = DATA.filter(d => d.b === '급여').length.toLocaleString();
+      $('cntUncov').textContent = DATA.filter(d => d.b === '비급여').length.toLocaleString();
+    }
+
+    // Filter, Sort, Render
+    function applyFilters(resetPage = true) {
+      if (resetPage) state.page = 1;
+      const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+      let list = DATA.filter(item => {
+        if (state.benefit !== 'ALL' && item.b !== state.benefit) return false;
+        if (state.category !== 'ALL' && item.t !== state.category) return false;
+        if (tokens.length && !matchesTokens(item, tokens)) return false;
+        return true;
+      });
+
+      const key = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        const va = (a[key] || '').toString();
+        const vb = (b[key] || '').toString();
+        return va.localeCompare(vb, 'ko') * dir;
+      });
+
+      state.filtered = list;
+      $('cntFiltered').textContent = list.length.toLocaleString();
+      renderTable(tokens);
+      renderPagination();
+      updateSortIndicators();
+    }
+
+    function renderTable(tokens) {
+      const total = state.filtered.length;
+      const start = (state.page - 1) * state.pageSize;
+      const end = Math.min(start + state.pageSize, total);
+      const slice = state.filtered.slice(start, end);
+
+      const filterDesc = [];
+      if (state.benefit !== 'ALL') filterDesc.push(state.benefit);
+      if (state.category !== 'ALL') filterDesc.push(state.category);
+      if (state.query.trim()) filterDesc.push(`"${escapeHtml(state.query.trim())}"`);
+
+      if (filterDesc.length) {
+        resultSummary.innerHTML = `${filterDesc.join(' · ')} 검색 결과 <strong>${total.toLocaleString()}</strong>건` +
+          (total > 0 ? ` <span style="font-weight:500;color:var(--text-muted);font-size:12.5px;">(${start + 1}~${end}번 표시)</span>` : '');
+      } else {
+        resultSummary.innerHTML = `전체 처방금지 의약품 <strong>${total.toLocaleString()}</strong>건` +
+          (total > 0 ? ` <span style="font-weight:500;color:var(--text-muted);font-size:12.5px;">(${start + 1}~${end}번 표시)</span>` : '');
+      }
+
+      if (total === 0) {
+        tableBody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      const rowsHtml = slice.map(d => `
+        <tr data-id="${d.id}">
+          <td>${getBenefitBadge(d.b)}</td>
+          <td>${getCategoryBadge(d.t)}</td>
+          <td>
+            <span class="code-cell">
+              <span>${highlightText(d.c, tokens)}</span>
+              <button type="button" class="copy-btn" data-copy="${escapeHtml(d.c)}" data-label="약품코드" title="약품코드 복사">📋</button>
+            </span>
+          </td>
+          <td><div class="drug-name">${highlightText(d.n, tokens)}</div></td>
+          <td style="color:var(--text-secondary); font-size:13px;">${highlightText(d.m, tokens)}</td>
+          <td>
+            <span class="code-cell">
+              <span>${highlightText(d.gc, tokens)}</span>
+              <button type="button" class="copy-btn" data-copy="${escapeHtml(d.gc)}" data-label="일반명코드" title="일반명코드 복사">📋</button>
+            </span>
+          </td>
+          <td><div class="drug-generic">${highlightText(d.g, tokens)}</div></td>
+        </tr>
+      `).join('');
+
+      tableBody.innerHTML = rowsHtml;
+    }
+
+    function renderPagination() {
+      const total = state.filtered.length;
+      const totalPages = Math.ceil(total / state.pageSize);
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+
+      const cur = state.page;
+      let html = `<button class="page-btn" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''}>이전</button>`;
+
+      const maxButtons = 7;
+      let startP = Math.max(1, cur - Math.floor(maxButtons / 2));
+      let endP = Math.min(totalPages, startP + maxButtons - 1);
+      if (endP - startP < maxButtons - 1) startP = Math.max(1, endP - maxButtons + 1);
+
+      if (startP > 1) {
+        html += `<button class="page-btn" data-page="1">1</button>`;
+        if (startP > 2) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+      }
+      for (let p = startP; p <= endP; p++) {
+        html += `<button class="page-btn ${p === cur ? 'active' : ''}" data-page="${p}">${p}</button>`;
+      }
+      if (endP < totalPages) {
+        if (endP < totalPages - 1) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+        html += `<button class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+      }
+      html += `<button class="page-btn" data-page="${cur + 1}" ${cur === totalPages ? 'disabled' : ''}>다음</button>`;
+      pagination.innerHTML = html;
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll('thead th[data-sort]').forEach(th => {
+        const key = th.dataset.sort;
+        const ind = th.querySelector('.sort-ind');
+        if (key === state.sortKey) {
+          th.classList.add('sorted');
+          ind.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          th.classList.remove('sorted');
+          ind.textContent = '↕';
+        }
+      });
+    }
+
+    // Modal
+    function openModal(id) {
+      const item = DATA.find(d => d.id === id);
+      if (!item) return;
+
+      $('modalBadges').innerHTML = `${getBenefitBadge(item.b)} ${getCategoryBadge(item.t)} <span class="badge badge-narcotic">비대면 처방금지</span>`;
+      $('modalTitle').textContent = item.n;
+
+      $('modalDetails').innerHTML = `
+        <div class="detail-item">
+          <div class="detail-label">약품코드</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.c)}</span>
+            <button type="button" class="btn btn-sm" onclick="copyText('${escapeHtml(item.c)}', '약품코드')">복사</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">일반명코드</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.gc)}</span>
+            <button type="button" class="btn btn-sm" onclick="copyText('${escapeHtml(item.gc)}', '일반명코드')">복사</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">업체명</div>
+          <div class="detail-value">${escapeHtml(item.m)}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">급여 / 약품구분</div>
+          <div class="detail-value">${escapeHtml(item.b)} · ${escapeHtml(item.t)}</div>
+        </div>
+        <div class="detail-item full">
+          <div class="detail-label">일반명 (성분명)</div>
+          <div class="detail-value">
+            <span style="font-family:monospace;">${escapeHtml(item.g)}</span>
+            <button type="button" class="btn btn-sm" onclick="searchByGeneric('${escapeHtml(item.g)}')">이 성분 전체 검색</button>
+          </div>
+        </div>
+      `;
+
+      const related = DATA.filter(d => (item.gc && d.gc === item.gc) || (item.g && d.g.toLowerCase() === item.g.toLowerCase()));
+      $('relatedTitle').textContent = `동일 성분/일반명코드 처방금지 품목 (${related.length}건)`;
+      $('relatedList').innerHTML = related.map(r => `
+        <div class="related-item ${r.id === item.id ? 'current' : ''}" onclick="openModal(${r.id})">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(r.n)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(r.m)} · <code>${escapeHtml(r.c)}</code></div>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            ${getBenefitBadge(r.b)}
+          </div>
+        </div>
+      `).join('');
+
+      modalBackdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+    }
+
+    window.searchByGeneric = function(g) {
+      closeModal();
+      setMode('single');
+      state.benefit = 'ALL';
+      state.category = 'ALL';
+      updateFilterUI();
+      searchInput.value = g;
+      state.query = g;
+      searchClear.classList.toggle('visible', !!g);
+      applyFilters(true);
+    };
+    window.openModal = openModal;
+    window.copyText = copyText;
+
+    function updateFilterUI() {
+      document.querySelectorAll('.benefit-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.benefit === state.benefit);
+      });
+      document.querySelectorAll('.stat-card[data-cat]').forEach(c => {
+        if (c.dataset.cat === 'RESET') return;
+        c.classList.toggle('active', c.dataset.cat === state.category);
+      });
+    }
+
+    // Mode Switching
+    function setMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        const isAct = t.dataset.mode === mode;
+        t.classList.toggle('active', isAct);
+        t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      $('singlePanel').classList.toggle('hidden', mode !== 'single');
+      $('batchPanel').classList.toggle('active', mode === 'batch');
+    }
+
+    // Batch Check
+    function runBatchCheck() {
+      const raw = $('batchInput').value;
+      const lines = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('조회할 약품명이나 약품코드를 입력해 주세요.');
+        return;
+      }
+
+      let hitCount = 0;
+      let safeCount = 0;
+
+      const rows = lines.map(line => {
+        const tokens = line.toLowerCase().split(/\s+/).filter(Boolean);
+        const matches = DATA.filter(item => matchesTokens(item, tokens));
+        if (matches.length > 0) {
+          hitCount++;
+          const preview = matches.slice(0, 6).map(m => `
+            <div style="margin-bottom:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${getBenefitBadge(m.b)}
+              ${getCategoryBadge(m.t)}
+              <a href="javascript:void(0)" onclick="openModal(${m.id})" style="color:var(--text); font-weight:700; text-decoration:underline;">${escapeHtml(m.n)}</a>
+              <span style="font-size:12px; color:var(--text-muted);">(${escapeHtml(m.m)} · ${escapeHtml(m.c)})</span>
+            </div>
+          `).join('');
+          const more = matches.length > 6
+            ? `<div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:4px;">외 ${matches.length - 6}건 더 있음</div>`
+            : '';
+          return `
+            <tr style="cursor:default;">
+              <td style="font-weight:700;">${escapeHtml(line)}</td>
+              <td><span class="badge badge-narcotic">🚫 처방금지 (${matches.length}건)</span></td>
+              <td>${preview}${more}</td>
+            </tr>
+          `;
+        } else {
+          safeCount++;
+          return `
+            <tr style="cursor:default;">
+              <td style="font-weight:700;">${escapeHtml(line)}</td>
+              <td><span class="badge" style="background:var(--primary-soft); color:var(--primary-soft-text);">✅ 목록 미해당</span></td>
+              <td style="color:var(--text-muted); font-size:13px;">일치하는 처방금지 의약품 없음</td>
+            </tr>
+          `;
+        }
+      }).join('');
+
+      $('batchSummary').innerHTML = `
+        <div class="batch-pill">총 조회: ${lines.length}건</div>
+        <div class="batch-pill hit">🚫 처방금지 해당: ${hitCount}건</div>
+        <div class="batch-pill safe">✅ 목록 미해당: ${safeCount}건</div>
+      `;
+      $('batchBody').innerHTML = rows;
+      $('batchResultsWrap').style.display = 'block';
+    }
+
+    // Export CSV
+    function exportCsv() {
+      const headers = ['급여구분', '약품구분', '약품코드', '약품명', '업체명', '일반명코드', '일반명', '비고'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(esc).join(',')];
+      state.filtered.forEach(d => {
+        lines.push([d.b, d.t, d.c, d.n, d.m, d.gc, d.g, d.r].map(esc).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `비대면_처방금지_의약품_검색결과_${state.filtered.length}건.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`CSV 저장 완료 (${state.filtered.length}건)`);
+    }
+
+    // Theme
+    function initTheme() {
+      const saved = localStorage.getItem('telemed_theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        $('btnTheme').textContent = '☀ 라이트모드';
+      }
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', e => {
+      state.query = e.target.value;
+      searchClear.classList.toggle('visible', !!state.query);
+      applyFilters(true);
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.query = '';
+      searchClear.classList.remove('visible');
+      applyFilters(true);
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('.benefit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.benefit = btn.dataset.benefit;
+        updateFilterUI();
+        applyFilters(true);
+      });
+    });
+
+    document.querySelectorAll('.stat-card[data-cat]').forEach(card => {
+      card.addEventListener('click', () => {
+        const cat = card.dataset.cat;
+        if (cat === 'RESET') {
+          state.query = '';
+          state.benefit = 'ALL';
+          state.category = 'ALL';
+          searchInput.value = '';
+          searchClear.classList.remove('visible');
+        } else {
+          state.category = (state.category === cat && cat !== 'ALL') ? 'ALL' : cat;
+        }
+        updateFilterUI();
+        applyFilters(true);
+      });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const q = chip.dataset.q;
+        searchInput.value = q;
+        state.query = q;
+        searchClear.classList.add('visible');
+        applyFilters(true);
+        searchInput.focus();
+      });
+    });
+
+    document.querySelectorAll('thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = 'asc';
+        }
+        applyFilters(false);
+      });
+    });
+
+    pageSizeSelect.addEventListener('change', e => {
+      state.pageSize = parseInt(e.target.value, 10) || 50;
+      applyFilters(true);
+    });
+
+    pagination.addEventListener('click', e => {
+      const btn = e.target.closest('.page-btn');
+      if (!btn || btn.disabled) return;
+      const p = parseInt(btn.dataset.page, 10);
+      if (p) {
+        state.page = p;
+        const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        renderTable(tokens);
+        renderPagination();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    tableBody.addEventListener('click', e => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy, copyBtn.dataset.label);
+        return;
+      }
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) openModal(parseInt(tr.dataset.id, 10));
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => setMode(tab.dataset.mode));
+    });
+
+    $('btnBatchRun').addEventListener('click', runBatchCheck);
+    $('btnBatchClear').addEventListener('click', () => {
+      $('batchInput').value = '';
+      $('batchResultsWrap').style.display = 'none';
+    });
+    $('btnBatchSample').addEventListener('click', () => {
+      $('batchInput').value = '자나팜정0.25\n652100200\n타이레놀\n위고비\n스틸녹스\n노레보원';
+      runBatchCheck();
+    });
+
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnPrint').addEventListener('click', () => window.print());
+    $('btnTheme').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('telemed_theme', 'light');
+        $('btnTheme').textContent = '🌙 다크모드';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('telemed_theme', 'dark');
+        $('btnTheme').textContent = '☀ 라이트모드';
+      }
+    });
+
+    $('modalClose').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (modalBackdrop.classList.contains('open')) {
+          closeModal();
+        } else if (document.activeElement === searchInput && searchInput.value) {
+          searchInput.value = '';
+          state.query = '';
+          searchClear.classList.remove('visible');
+          applyFilters(true);
+        }
+      } else if ((e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        setMode('single');
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+
+    // Boot
+    initTheme();
+    initStats();
+    applyFilters(true);
+  </script>
+</body>
+</html>
